@@ -163,22 +163,27 @@
     </tr>`).join('');
   }
 
+  const FROZEN_ANALYSIS = `10月26日大盘消耗 ${usd(TOTAL_SPEND)}，较 T-3 下降 <span class="apd-down">${usdSigned(TOTAL_SPEND - PREV_SPEND)}（${pctSigned(ratio(TOTAL_SPEND, PREV_SPEND))}）</span>。下降主要来自 Lisa <span class="apd-down">-$55,272</span>、Antoine <span class="apd-down">-$30,148</span>、CUONG NGUYEN <span class="apd-down">-$15,055</span>。本月累计 ${usd(32026800)}，较上月同期 <span class="apd-up">+23.69%</span>，较去年同期 <span class="apd-up">+70.44%</span>。`;
+  const DEFAULT_INSTRUCTION = '用一段话说明大盘涨跌、同向变化最大的前 3 个客户，以及月累计相对上月和去年。数字必须使用给定事实，不要自行计算占比。';
+  let nextInstruction = DEFAULT_INSTRUCTION;
+
   function summaryHtml() {
+    return `<div class="apd-summary"><p>${FROZEN_ANALYSIS}</p></div>`;
+  }
+
+  function previewHtml(instruction) {
+    const text = instruction || '';
     const delta = TOTAL_SPEND - PREV_SPEND;
-    const movers = customers
-      .map((item) => ({ ...item, delta: item.spend - item.prev }))
-      .filter((item) => item.delta !== 0 && Math.sign(item.delta) === Math.sign(delta))
-      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
-    const drivers = movers.slice(0, 3);
-    const direction = delta < 0 ? '减量' : '增量';
-    const month = compares[1];
-    const year = compares[2];
-    const driverText = drivers.map((item) => `${item.name} <span class="${tone(item.delta)}">${usdSigned(item.delta)}</span>`).join('、');
-    return `<div class="apd-summary">
-      <p><span class="apd-summary-k">大盘</span>${usd(TOTAL_SPEND)}，较 T-3 <span class="${tone(delta)}">${usdSigned(delta)}（${pctSigned(ratio(TOTAL_SPEND, PREV_SPEND))}）</span></p>
-      <p><span class="apd-summary-k">${direction}</span>${driverText}</p>
-      <p><span class="apd-summary-k">月累计</span>${usd(month.current)}，较上月同期 <span class="${tone(month.rate)}">${pctSigned(month.rate)}</span>，较去年同期 <span class="${tone(year.rate)}">${pctSigned(year.rate)}</span></p>
-    </div>`;
+    const parts = [
+      `10月26日大盘消耗 ${usd(TOTAL_SPEND)}，较 T-3 <span class="${tone(delta)}">${usdSigned(delta)}（${pctSigned(ratio(TOTAL_SPEND, PREV_SPEND))}）</span>。`
+    ];
+    if (!/不写客户|不要客户|不提客户/.test(text)) {
+      parts.push('同向变化最大的是 Lisa <span class="apd-down">-$55,272</span>、Antoine <span class="apd-down">-$30,148</span>、CUONG NGUYEN <span class="apd-down">-$15,055</span>。');
+    }
+    parts.push(`本月累计 ${usd(32026800)}，较上月同期 <span class="apd-up">+23.69%</span>，较去年同期 <span class="apd-up">+70.44%</span>。`);
+    if (/利润/.test(text)) parts.push(`当日广告利润 ${usd(PROFIT)}，利润率 2.70%。`);
+    if (/充值|净充/.test(text)) parts.push(`当日广告充值 ${usd(RECHARGE)}，净充 <span class="apd-up">${usdSigned(NET_RECHARGE)}</span>。`);
+    return parts.join('');
   }
 
   function reportHtml() {
@@ -271,9 +276,30 @@
         </div>
         <p class="apd-date-note">因为消耗数据尚未稳定，报表使用T-2的数据进行统计。</p>
       </div>
-      <button class="btn btn-primary" type="button" id="apdCaptureBtn"><i class="fas fa-camera" aria-hidden="true"></i>复制长图</button>
+      <div class="apd-toolbar-actions">
+        <button class="btn btn-default" type="button" id="apdTuneBtn">调校分析</button>
+        <button class="btn btn-primary" type="button" id="apdCaptureBtn"><i class="fas fa-camera" aria-hidden="true"></i>复制长图</button>
+      </div>
     </div>
     <div id="apdBody"></div>
+  </div>
+  <div class="modal-backdrop" id="apdTune" hidden>
+    <div class="modal modal-md" role="dialog" aria-labelledby="apdTuneTitle">
+      <div class="modal__header">
+        <h2 class="modal__title" id="apdTuneTitle">调校分析</h2>
+        <button class="modal__close" type="button" id="apdTuneClose" aria-label="关闭"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal__body">
+        <p class="apd-tune-note" id="apdTuneStatus">2026-10-28 这份日报已经生成。调校成功后只影响之后新生成的日报。</p>
+        <label class="apd-tune-label" for="apdTuneText">分析要求</label>
+        <textarea class="apd-tune-text" id="apdTuneText"></textarea>
+        <div class="apd-tune-preview" id="apdTunePreview" hidden></div>
+      </div>
+      <div class="modal__footer">
+        <button class="btn btn-default" type="button" id="apdTuneTry">试算</button>
+        <button class="btn btn-primary" type="button" id="apdTuneSave">确认调校</button>
+      </div>
+    </div>
   </div>`;
 
   function render() {
@@ -355,7 +381,44 @@
     }
   }
 
+  function openTune() {
+    const dialog = document.getElementById('apdTune');
+    document.getElementById('apdTuneText').value = nextInstruction;
+    document.getElementById('apdTunePreview').hidden = true;
+    dialog.hidden = false;
+  }
+
+  function closeTune() {
+    document.getElementById('apdTune').hidden = true;
+  }
+
   document.getElementById('apdDate').addEventListener('change', render);
   document.getElementById('apdCaptureBtn').addEventListener('click', capturePage);
+  document.getElementById('apdTuneBtn').addEventListener('click', openTune);
+  document.getElementById('apdTuneClose').addEventListener('click', closeTune);
+  document.getElementById('apdTune').addEventListener('click', (event) => {
+    if (event.target.id === 'apdTune') closeTune();
+  });
+  document.getElementById('apdTuneTry').addEventListener('click', () => {
+    const text = document.getElementById('apdTuneText').value.trim();
+    const preview = document.getElementById('apdTunePreview');
+    if (!text) {
+      showToast('先写分析要求');
+      return;
+    }
+    preview.hidden = false;
+    preview.innerHTML = previewHtml(text);
+  });
+  document.getElementById('apdTuneSave').addEventListener('click', () => {
+    const text = document.getElementById('apdTuneText').value.trim();
+    if (!text) {
+      showToast('先写分析要求');
+      return;
+    }
+    nextInstruction = text;
+    document.getElementById('apdTuneStatus').textContent = '已生效。之后新生成的日报按这份要求写分析。2026-10-28 这份保持不变。';
+    closeTune();
+    showToast('调校已生效，只影响之后新生成的日报');
+  });
   render();
 })();

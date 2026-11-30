@@ -19,7 +19,12 @@
   white-space: nowrap;
 }
 
-.apd-toolbar .btn { margin-top: 24px; }
+.apd-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
 
 .apd-paper {
   min-width: 0;
@@ -70,14 +75,46 @@
   line-height: 22px;
 }
 
-.apd-summary p + p { margin-top: 2px; }
-
-.apd-summary-k {
-  display: inline-block;
-  min-width: 52px;
-  margin-right: 8px;
+.apd-tune-note {
+  margin: 0 0 12px;
   color: var(--admin-muted);
+  font-size: 12px;
+  line-height: 18px;
 }
+
+.apd-tune-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--admin-text);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.apd-tune-text {
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 10px;
+  border: 1px solid var(--admin-border);
+  border-radius: 4px;
+  background: var(--admin-surface);
+  color: var(--admin-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  resize: vertical;
+}
+
+.apd-tune-preview {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  font-size: 13px;
+  line-height: 22px;
+}
+
+.apd-tune-preview[hidden] { display: none; }
 
 body.theme-dark .apd-summary { background: rgba(217, 45, 32, .12); }
 
