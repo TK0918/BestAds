@@ -79,6 +79,9 @@
         { id: 'RD202611240001', type: '减款', accountId: 'FB-18802-01', amount: 20, status: '处理中', note: '处理中的减款' }
       ],
       inbounds: [],
+      openings: [
+        { id: 'AO20261124001', media: 'Facebook', status: '已付款待开户', paymentStatus: '已扣款', openingFee: 30, precharge: 200, refundable: 230 }
+      ],
       taxPools: [
         { currency: 'USD', poolBalance: 400, estimatedTax: 400, balanceTax: 0, releasable: 0, compareStatus: '充足' }
       ],
@@ -123,6 +126,12 @@
       changed = true;
     }
     if (order.clearBatchNote == null) { order.clearBatchNote = ''; changed = true; }
+    if (!Array.isArray(order.openings)) {
+      order.openings = order.id === 'RF20261124006'
+        ? [{ id: 'AO20261124001', media: 'Facebook', status: '已付款待开户', paymentStatus: '已扣款', openingFee: 30, precharge: 200, refundable: 230 }]
+        : [];
+      changed = true;
+    }
     return changed;
   }
 
@@ -373,6 +382,10 @@
     return '';
   }
 
+  function customerStatusFor(merchantId) {
+    return latestRefunded(merchantId) ? '停用' : '';
+  }
+
   function blocksRecharge() {
     return false;
   }
@@ -401,7 +414,6 @@
   }
 
   function clearLimit(order, account) {
-    if (account.cardBound) return { ok: false, reason: '绑卡户，不在范围' };
     if (roundMoney(account.balance) <= 0) return { ok: false, reason: '余额为 0' };
     if (roundMoney(account.recentSpend) > 0) return { ok: false, reason: '近2天有消耗' };
     const task = (order.clears || []).find(item => item.accountId === account.accountId && item.status === '处理中');
@@ -543,6 +555,7 @@
     clientOrder,
     clientLocked,
     markFor,
+    customerStatusFor,
     blocksRecharge,
     blocksOtherDebit,
     blocksDeduct,

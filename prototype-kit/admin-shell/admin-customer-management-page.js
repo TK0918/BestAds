@@ -768,6 +768,7 @@ if (customerPageRoot) {
     };
 
     let customerData = [
+      { ...mockCustomerDefaults, customerId: '5106', merchantId: '19876', customerName: 'Demo Shop', customerLevel: 'B', bd: '谭英就', am: '李志伟', defaultCurrency: 'USD', currentBalance: 120, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 120, realAmount: 120, frozenAmount: 0, registerTime: '2026-11-18 09:20:11', lastLoginTime: '2026-11-18 09:18:02' },
       { ...mockCustomerDefaults, customerId: '4901', merchantId: '19901', customerName: '新客首次开户', customerLevel: 'B', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 800, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 800, realAmount: 800, frozenAmount: 0, registerTime: '2026-08-22 09:08:16', lastLoginTime: '-' },
       { ...mockCustomerDefaults, customerId: '4801', merchantId: '18888', customerName: '内部免开户费', customerLevel: 'A', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 2600, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 2600, realAmount: 2600, frozenAmount: 0, registerTime: '2026-08-20 10:12:08', lastLoginTime: '-' },
       { ...mockCustomerDefaults, customerId: '2688', merchantId: '11894', customerName: '测试用户_1777106273', customerLevel: 'B', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 3260, usedCredit: 820, creditLimit: 2000, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 2980, realAmount: 2800, frozenAmount: 0, registerTime: '2026-08-12 10:20:11', lastLoginTime: '2026-08-12 11:08:42' },
@@ -824,6 +825,10 @@ if (customerPageRoot) {
     });
 
     // 渲染表格
+    function shownCustomerStatus(customer) {
+      return window.BESTADS_FULL_REFUND?.customerStatusFor?.(customer.merchantId) === '停用' ? 'disabled' : customer.customerStatus;
+    }
+
     function renderTable() {
       renderTableHeader();
       renderTableBody();
@@ -913,8 +918,9 @@ if (customerPageRoot) {
               td.innerHTML = `<span class="admin-tag admin-tag--level">${levelMap[customer.customerLevel] || customer.customerLevel || '-'}</span>`;
               break;
             case 'customerStatus':
-              const statusText = customer.customerStatus === 'enabled' ? '启用' : '停用';
-              td.innerHTML = `<span class="admin-tag ${customer.customerStatus === 'enabled' ? 'admin-tag--success' : 'admin-tag--danger'}">${statusText}</span>`;
+              const shownStatus = shownCustomerStatus(customer);
+              const statusText = shownStatus === 'enabled' ? '启用' : '停用';
+              td.innerHTML = `<span class="admin-tag ${shownStatus === 'enabled' ? 'admin-tag--success' : 'admin-tag--danger'}">${statusText}</span>`;
               break;
             case 'am':
               td.innerHTML = `<span>${customer.am || '-'}</span>`;
@@ -1176,7 +1182,7 @@ if (customerPageRoot) {
         const merchantMatched = !merchantIdRaw || merchantIds.includes(String(customer.merchantId || ''));
         const customerNameMatched = !customerName || (customer.customerName || customer.merchantName || '').toLowerCase().includes(customerName);
         const loginAccountMatched = !loginAccount || (customer.loginAccount || customer.email || '').toLowerCase().includes(loginAccount);
-        const customerStatusMatched = !customerStatus || customer.customerStatus === customerStatus;
+        const customerStatusMatched = !customerStatus || shownCustomerStatus(customer) === customerStatus;
         const customerLevelMatched = !customerLevel || customer.customerLevel === customerLevel;
         const bdMatched = !bd || (customer.bd || '').toLowerCase().includes(bd);
         const amMatched = !am || (customer.am || '').toLowerCase().includes(am);
@@ -1343,7 +1349,7 @@ if (customerPageRoot) {
         const form = document.querySelector('#editModal form');
         form.customerId.value = customer.customerId;
         form.email.value = customer.email;
-        form.customerStatus.value = customer.customerStatus;
+        form.customerStatus.value = shownCustomerStatus(customer);
         form.communicationChannel.value = customer.communicationChannel;
         form.contactInfo.value = customer.contactInfo;
         form.customerSource.value = customer.customerSource;

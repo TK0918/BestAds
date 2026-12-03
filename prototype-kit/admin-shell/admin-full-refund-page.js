@@ -192,6 +192,7 @@
     const accountRows = (order.accounts || []).map(item => `<tr><td>${esc(item.media)}</td><td>${esc(item.accountId)}</td><td>${esc(item.name)}</td><td>${esc(item.accountStatus || '正常')}</td><td>${money(item.balance)}</td><td>${money(item.recentSpend)}</td><td>${esc(api.clearLimit(order, item).reason)}</td></tr>`).join('') || '<tr><td colspan="7">暂无广告账户</td></tr>';
     const taskRows = unfinished(order.clears).map(item => `<tr><td>${esc(item.id)}</td><td>${esc(item.type || '清零')}</td><td>${esc(item.accountId)}</td><td>${money(item.amount)}</td><td>${esc(item.status)}</td><td class="wrap">${esc(item.note || '-')}</td><td>${adTaskAction(order, item)}</td></tr>`).join('') || '<tr><td colspan="7">没有未完成的广告账户充值、清零、减款</td></tr>';
     const inboundRows = unfinished(order.inbounds).map(item => `<tr><td>${esc(item.id)}</td><td>${esc(item.type)}</td><td>${money(item.amount)}</td><td>${esc(item.status)}</td><td>${order.status === '已取消' ? '-' : `<button class="btn btn-default" type="button" data-refund-act="complete-inbound" data-inbound-id="${esc(item.id)}">入账完成</button>`}</td></tr>`).join('') || '<tr><td colspan="5">没有未完成的在线充值、线下转账</td></tr>';
+    const openingRows = (order.openings || []).map(item => `<tr><td>${esc(item.id)}</td><td>${esc(item.media)}</td><td>${esc(item.status)}</td><td>${esc(item.paymentStatus)}</td><td>${item.openingFee == null ? '-' : money(item.openingFee)}</td><td>${item.precharge == null ? '-' : money(item.precharge)}</td><td>${item.refundable > 0 ? money(item.refundable) : '-'}</td></tr>`).join('') || '<tr><td colspan="7">没有未完成的开户申请</td></tr>';
     const poolRows = (order.taxPools || []).map(item => `<tr><td>${esc(item.currency)}</td><td>${money(item.poolBalance)}</td><td>${money(item.estimatedTax)}</td><td>${money(item.balanceTax)}</td><td>${money(item.releasable)}</td><td>${esc(item.compareStatus || '-')}</td><td class="wrap">${esc(poolSituation(item))}</td></tr>`).join('') || '<tr><td colspan="7">暂无预收池</td></tr>';
     const taxRows = unfinished(order.taxTasks).map(item => `<tr><td>${esc(item.id)}</td><td>${esc(item.type)}</td><td>${money(item.amount)}</td><td>${esc(item.status)}</td></tr>`).join('') || '<tr><td colspan="4">没有未完成的地区税费任务</td></tr>';
     return `
@@ -199,6 +200,7 @@
         <div><dt>客户ID</dt><dd>${esc(order.customerId)}</dd></div>
         <div><dt>客户名称</dt><dd>${esc(order.customerName)}</dd></div>
         <div><dt>商户ID</dt><dd>${esc(order.merchantId)}</dd></div>
+        <div><dt>客户状态</dt><dd>${esc(api.customerStatusFor(order.merchantId) || '启用')}</dd></div>
         <div><dt>申请时间</dt><dd>${esc(order.appliedAt || order.submittedAt || '-')}</dd></div>
         <div><dt>申请人</dt><dd>${esc(order.applicant || order.customerName || '-')}</dd></div>
         <div><dt>业务处理时间</dt><dd>${esc(order.businessAt || '-')}</dd></div>
@@ -221,8 +223,11 @@
       <h3>未完成的在线充值 / 线下转账</h3>
       <p class="muted">这些入账还在处理中时，不能确认扣款。入账完成后参考可退金额跟着增加。</p>
       <div class="table-scroll"><table class="admin-table"><thead><tr><th>单号</th><th>类型</th><th>金额</th><th>状态</th><th>操作</th></tr></thead><tbody>${inboundRows}</tbody></table></div>
+      <h3>未完成的开户申请</h3>
+      <p class="muted">已付款但还没开完的申请，取消后开户费和首充会退回钱包。这里只查看，取消和退款仍在开户单上办理。钱还没退回钱包时，不拦截确认扣款。</p>
+      <div class="table-scroll"><table class="admin-table"><thead><tr><th>申请ID</th><th>媒体渠道</th><th>开户状态</th><th>付款状态</th><th>开户费</th><th>首充充值金额</th><th>取消后退回钱包</th></tr></thead><tbody>${openingRows}</tbody></table></div>
       <div class="section-head"><h3>广告账户</h3>${canClear ? '<button class="btn btn-primary" type="button" data-refund-act="batch-clear">一键清零</button>' : ''}</div>
-      <p class="muted">余额更新不及时时，不拦截交给财务。一键清零只提交可清账户，不改变退款单状态。近2天有消耗、余额为 0、已有处理中任务、绑卡户会跳过。没有清零接口的账户仍会建单，并停在处理中。余额清掉后，地区税费里的余额税费和可释放会跟着变。</p>
+      <p class="muted">余额更新不及时时，不拦截交给财务。一键清零只提交可清账户，不改变退款单状态。绑卡户也按当前余额提交。近2天有消耗、余额为 0、已有处理中任务会跳过。没有清零接口的账户仍会建单，并停在处理中。余额清掉后，地区税费里的余额税费和可释放会跟着变。</p>
       ${order.clearBatchNote ? `<p class="batch-note">${esc(order.clearBatchNote)}</p>` : ''}
       <div class="table-scroll"><table class="admin-table"><thead><tr><th>媒体</th><th>广告账户ID</th><th>名称</th><th>账户状态</th><th>余额</th><th>近2天消耗</th><th>一键清零</th></tr></thead><tbody>${accountRows}</tbody></table></div>
       <h3>地区税费</h3>
@@ -507,7 +512,7 @@
       });
       if (!result.ok) { toast(result.message, 'error'); return; }
       if (withOther) api.addRefundDebits(ledger.map(item => debitRow(order, item.kind, item.amount, financeRemark)));
-      toast(withOther ? '其他扣费已生成，退款单变为已退款' : '已退款，未生成其他扣费');
+      toast(withOther ? '其他扣费已生成，退款单变为已退款，客户状态已改为停用' : '已退款，未生成其他扣费，客户状态已改为停用');
       render();
       return;
     }
