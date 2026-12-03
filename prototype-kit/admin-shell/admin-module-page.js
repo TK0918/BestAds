@@ -1935,11 +1935,12 @@
   function openingSyncedAccounts(row) {
     const customer = row?.customerName || row?.applyId || '客户';
     const currency = row?.currency || 'USD';
+    const agent = row?.agent && row.agent !== '-' ? row.agent : 'Madhouse';
     return [
-      { id: '1002116215352952', name: 'Oliva-Amsterdam', currency: 'EUR' },
-      { id: '1001765238416132', name: 'TL-G-12-712', currency: 'USD' },
-      { id: '1003988442196501', name: `${customer}-Auto-01`, currency },
-      { id: '1003988442196502', name: `${customer}-Auto-02`, currency }
+      { id: '1002116215352952', name: 'Oliva-Amsterdam', currency: 'EUR', agent: 'Panda' },
+      { id: '1001765238416132', name: 'TL-G-12-712', currency: 'USD', agent: 'Gimc' },
+      { id: '1003988442196501', name: `${customer}-Auto-01`, currency, agent },
+      { id: '1003988442196502', name: `${customer}-Auto-02`, currency, agent }
     ];
   }
 
@@ -2142,13 +2143,13 @@
 
   function openingAccountSlotsHtml(row, syncedAccounts) {
     const feeItems = openingAccountFeeItems(row);
-    const options = syncedAccounts.map(account => `<option value="${esc(account.id)}" data-account-name="${esc(account.name)}" data-currency="${esc(account.currency)}">${esc(account.id)} / ${esc(account.name)} / ${esc(account.currency)}</option>`).join('');
+    const options = syncedAccounts.map(account => `<option value="${esc(account.id)}" data-account-name="${esc(account.name)}" data-currency="${esc(account.currency)}" data-agent="${esc(account.agent || '-')}">${esc(account.id)} / ${esc(account.name)} / ${esc(account.currency)} / 开户代理 ${esc(account.agent || '-')}</option>`).join('');
     return `<div class="opening-account-slots">${feeItems.map((item, i) => {
       const index = i + 1;
       const openingFee = formatAmountOnly(item.openingFee);
       const precharge = formatAmountOnly(item.precharge);
       const refund = formatAmountOnly(item.refund);
-      return `<section class="opening-account-slot" data-opening-account-slot data-slot-index="${index}" data-opening-fee="${esc(openingFee)}" data-opening-precharge="${esc(precharge)}"><div class="opening-account-slot__head"><strong>账户 ${index}</strong><label class="opening-slot-fail"><input type="checkbox" data-opening-slot-failed> 本账户开户失败</label></div><div class="opening-account-slot__fees"><div><span>开户费</span><strong>${esc(openingFee)}</strong></div><div><span>首充金额</span><strong>${esc(precharge)}</strong></div><div><span>失败将退回</span><strong data-opening-slot-refund>${esc(refund)}</strong></div></div><div class="form-grid" data-opening-slot-success><div class="form-field full"><label>账户来源</label><select data-opening-account-source><option value="synced">选择已同步广告账户</option><option value="manual">录入广告账户</option></select></div><div class="form-field full" data-opening-synced-panel><label><span style="color:var(--admin-danger)">*</span> 已同步广告账户</label><select data-opening-synced-account><option value="">请选择广告账户</option>${options}</select></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 广告账户ID</label><input data-opening-account-id placeholder="请输入广告账户ID"></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 广告账户名称</label><input data-opening-account-name placeholder="请输入广告账户名称"></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 币种</label><select data-opening-account-currency><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="HKD">HKD</option></select></div><div class="form-field"><label><span style="color:var(--admin-danger)">*</span> 账户服务费率</label><input data-opening-service-rate placeholder="必填，允许 0，例如 3.00"><p class="field-help">成功槽位必填。允许 0，不允许空。填 0 会写入费率为 0 的配置。</p></div><div class="form-field"><label><span style="color:var(--admin-danger)">*</span> 预收税费费率</label><input data-opening-pre-tax-rate placeholder="必填，允许 0，例如 0.00"><p class="field-help">成功槽位必填。允许 0，不允许空。填 0 会写入费率为 0 的配置。</p></div></div></section>`;
+      return `<section class="opening-account-slot" data-opening-account-slot data-slot-index="${index}" data-opening-fee="${esc(openingFee)}" data-opening-precharge="${esc(precharge)}"><div class="opening-account-slot__head"><strong>账户 ${index}</strong><label class="opening-slot-fail"><input type="checkbox" data-opening-slot-failed> 本账户开户失败</label></div><div class="opening-account-slot__fees"><div><span>开户费</span><strong>${esc(openingFee)}</strong></div><div><span>首充金额</span><strong>${esc(precharge)}</strong></div><div><span>失败将退回</span><strong data-opening-slot-refund>${esc(refund)}</strong></div></div><div class="form-grid" data-opening-slot-success><div class="form-field full"><label>账户来源</label><select data-opening-account-source><option value="synced">选择已同步广告账户</option><option value="manual">录入广告账户</option></select></div><div class="form-field full" data-opening-synced-panel><label><span style="color:var(--admin-danger)">*</span> 已同步广告账户</label><select data-opening-synced-account><option value="">请选择广告账户</option>${options}</select></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 广告账户ID</label><input data-opening-account-id placeholder="请输入广告账户ID"></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 广告账户名称</label><input data-opening-account-name placeholder="请输入广告账户名称"></div><div class="form-field" data-opening-manual-panel hidden><label><span style="color:var(--admin-danger)">*</span> 币种</label><select data-opening-account-currency><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="HKD">HKD</option></select></div><div class="form-field"><label><span style="color:var(--admin-danger)">*</span> 账户服务费率</label><input data-opening-service-rate placeholder="必填，允许 0，例如 3.00"><p class="field-help">成功槽位必填。允许 0，不允许空。填 0 会写入费率为 0 的配置。</p></div><div class="form-field"><label><span style="color:var(--admin-danger)">*</span> 预收税费费率</label><input data-opening-pre-tax-rate placeholder="必填，允许 0，例如 0.00"><p class="field-help">成功槽位必填。允许 0，不允许空。填 0 会写入费率为 0 的配置。</p></div><div class="form-field full"><label>服务费对比</label><div class="svc-fee-inline is-empty" data-opening-fee-spread>选择或录入广告账户后，按该账户的开户代理展示代理服务费和服务费差额。</div></div></div></section>`;
     }).join('')}</div>`;
   }
 
@@ -3887,6 +3888,7 @@
         showToast('成功账户的广告账户ID不能重复', 'error');
         return false;
       }
+      if (window.BESTADS_SERVICE_FEE?.gateOpeningResult?.(modalRoot)) return false;
       const feeRecords = results.map(item => {
         if (!(item.openingFee > 0) && !(numAmount(row.openingFee) > 0)) return '无开户费';
         const id = `FEE-${row.applyId}-${openingItemNo(item.index)}`;
@@ -4467,6 +4469,9 @@
       if (window.BESTADS_BM_MISSING?.handleRowAction?.(action, row, {
         tabs, config, state, render, openModal, showToast, closeModal
       })) return;
+      if (window.BESTADS_SERVICE_FEE?.handleRowAction?.(action, row, {
+        tab, config, render, openModal, showToast, closeModal
+      })) return;
       if (tab.id === 'auto-topup-setting' && action === '编辑') {
         state.processingRow = row;
         openModal(locationFeeCustomerThresholdModal(row));
@@ -4841,6 +4846,9 @@
         const actionLabel = actionButton.dataset.actionLabel || actionButton.textContent.trim();
         const selectedRows = Array.from(selectedSet(tab)).map(index => rows(tab)[index]).filter(Boolean);
         if (window.BESTADS_CLEAR_APPROVAL?.handleToolbar(actionLabel, selectedRows)) return;
+        if (window.BESTADS_SERVICE_FEE?.handleToolbar?.(actionLabel, selectedRows, {
+          tab, config, render, openModal, showToast, closeModal, clearSelection: () => selectedSet(tab).clear()
+        })) return;
         const modal = tab.modals?.[actionLabel] || config.modals?.[actionLabel];
         if (actionButton.dataset.action === 'batch-status' || actionButton.dataset.action === 'batch-rebate') {
           const count = selectedSet(tab).size;
@@ -5120,6 +5128,9 @@
         })) return;
         if (window.BESTADS_BM_MISSING?.handleSubmit?.(backdrop, {
           tabs, config, state, render, openModal, showToast, closeModal
+        })) return;
+        if (window.BESTADS_SERVICE_FEE?.handleSubmit?.(backdrop, {
+          tab: activeTab(), render, showToast, closeModal
         })) return;
         const tab = activeTab();
         const rebateApi = window.BESTADS_CUSTOMER_REBATE;

@@ -564,7 +564,8 @@
     }
   });
 
-  const feePage = (rows, media = false, title = '服务费配置') => ({
+  const feeApi = () => window.BESTADS_SERVICE_FEE;
+  const feePage = (rows, media = false, title = '服务费配置', accountPool = []) => ({
     title,
     filters: [
       select('agent', '代理', agents, '选择代理'),
@@ -576,11 +577,12 @@
     actions: [
       { id: 'create', label: '新增配置', icon: 'plus', primary: true },
       { id: 'batch-status', label: '批量修改状态', icon: 'toggle-on' },
-      { id: 'batch-fee', label: '批量修改服务费', icon: 'percent' },
+      { id: 'batch-fee', label: '批量修改服务费', icon: 'percent', requiresSelection: true },
       { id: 'export', label: '导出数据', icon: 'download', primary: true, align: 'right' }
     ],
     filterClass: 'cols-5',
-    tableMinWidth: media ? 1500 : 1350,
+    selectable: true,
+    tableMinWidth: media ? 1880 : 1770,
     opsWidth: 100,
     columns: [
       ...(media ? [{ key: 'media', label: '媒体', width: 110 }] : []),
@@ -591,14 +593,15 @@
       { key: 'updatedAt', label: '最后修改时间', width: 170, sort: true },
       { key: 'updatedBy', label: '最后修改人', align: 'left', width: 240, format: person },
       { key: 'agent', label: '代理', width: 130 },
-      { key: 'agentFee', label: '代理服务费', width: 120 }
+      { key: 'agentFee', label: '代理服务费', width: 120, format: (value, row) => feeApi()?.agentFeeCell(row) || esc(asText(value)), help: '取广告账户开户代理在代理管理中配置的服务费率。' },
+      { key: 'agentFeeStatus', label: '代理服务费状态', width: 150, format: (_value, row) => feeApi()?.agentStatusCell(row) || '-', help: '代理管理中该代理服务费的启用状态。停用或未匹配代理时，服务费差额按 0% 计算。' },
+      { key: 'feeSpread', label: '服务费差额', width: 120, format: (_value, row) => feeApi()?.spreadCell(row) || '-', help: '账户服务费 − 代理服务费，按当前代理服务费实时计算。只反映服务费，不含返点。' },
+      { key: 'feeVerdict', label: '服务费结论', width: 110, format: (_value, row) => feeApi()?.verdictCell(row) || '-', help: '服务费差额大于 0 为赚取，等于 0 为持平，小于 0 为让利。' }
     ],
     rows,
+    accountPool,
     modals: {
-      '新增配置': { title: '新增配置', fields: [{ key: 'accountId', label: '广告账户ID', placeholder: '请输入广告账户ID' }, { key: 'accountFee', label: '账户服务费', placeholder: '请输入账户服务费' }, { key: 'agent', label: '代理', control: 'select', options: agents, placeholder: '选择代理' }, { key: 'agentFee', label: '代理服务费', placeholder: '请输入代理服务费' }] },
-      '编辑': { title: '编辑配置', fields: [{ key: 'accountFee', label: '账户服务费', placeholder: '请输入账户服务费' }, { key: 'status', label: '状态', control: 'select', options: ['启用', '停用'], placeholder: '选择状态' }, { key: 'agentFee', label: '代理服务费', placeholder: '请输入代理服务费' }] },
-      '批量修改状态': { title: '批量修改状态', fields: [{ key: 'status', label: '状态', control: 'select', options: ['启用', '停用'], placeholder: '选择状态' }] },
-      '批量修改服务费': { title: '批量修改服务费', fields: [{ key: 'accountFee', label: '账户服务费', placeholder: '请输入账户服务费' }, { key: 'agentFee', label: '代理服务费', placeholder: '请输入代理服务费' }] }
+      '批量修改状态': { title: '批量修改状态', fields: [{ key: 'status', label: '状态', control: 'select', options: ['启用', '停用'], placeholder: '选择状态' }] }
     }
   });
 
@@ -715,14 +718,55 @@
     ]
   };
 
+  // 代理服务费不存于配置行，按开户代理实时取代理管理费率（admin-service-fee.js）
   const fees = {
     fb: [
-      { accountId: '573938708665606', accountName: 'TL-B-07-1394', accountFee: '15.00%', status: '启用', updatedAt: '2026-05-12 14:13:29', updatedBy: '谭英就(tanyingjiu@bestfulfill.com)', agent: 'Madhouse', agentFee: '5.00%', ops: ['编辑'] },
-      { accountId: '121', accountName: 'test1', accountFee: '2.00%', status: '启用', updatedAt: '2026-04-24 11:39:23', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'it-test', agentFee: '2.00%', ops: ['编辑'] }
+      { accountId: '573938708665606', accountName: 'TL-B-07-1394', accountFee: '15.00%', status: '启用', updatedAt: '2026-05-12 14:13:29', updatedBy: '谭英就(tanyingjiu@bestfulfill.com)', agent: 'Madhouse', ops: ['编辑'] },
+      { accountId: '121', accountName: 'test1', accountFee: '2.00%', status: '启用', updatedAt: '2026-04-24 11:39:23', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'it-test', ops: ['编辑'] },
+      { accountId: '1349733090150935', accountName: 'IT - TEST -2M', accountFee: '10.00%', status: '启用', updatedAt: '2026-11-20 10:12:40', updatedBy: owners.amZhao, agent: 'Gimc', ops: ['编辑'] },
+      { accountId: '1114009740245750', accountName: 'noire-london 1-X', accountFee: '3.00%', status: '启用', updatedAt: '2026-10-08 16:30:05', updatedBy: owners.amLi, agent: 'Panda', ops: ['编辑'] },
+      { accountId: '1563389132079425', accountName: 'REVIEW-ONLY-01', accountFee: '3.00%', status: '启用', updatedAt: '2026-09-22 09:30:11', updatedBy: owners.amLi, agent: '-', ops: ['编辑'] }
     ],
-    gg: [{ accountId: '2275454762', accountName: 'HQY-G-11-05', accountFee: '5.00%', status: '停用', updatedAt: '2026-01-05 18:56:36', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'Gimc', agentFee: '20.00%', ops: ['编辑'] }],
-    tt: [{ accountId: '12306test', accountName: 'tiktok手动用户', accountFee: '10.00%', status: '停用', updatedAt: '2026-01-07 14:44:54', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'GIMC-Manual', agentFee: '0.00%', ops: ['编辑'] }],
-    other: [{ media: 'X', accountId: '260808173220', accountName: 'autotest_x_260808173220', accountFee: '10.00%', status: '停用', updatedAt: '2026-08-08 17:32:29', updatedBy: '欧伟权(ouweiquan@bestfulfill.com)', agent: 'it-test', agentFee: '2.00%', ops: ['编辑'] }]
+    gg: [
+      { accountId: '2275454762', accountName: 'HQY-G-11-05', accountFee: '5.00%', status: '停用', updatedAt: '2026-01-05 18:56:36', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'Gimc', ops: ['编辑'] },
+      { accountId: '8200635496', accountName: 'MX-W-GG-11-05', accountFee: '1.50%', status: '启用', updatedAt: '2026-08-09 08:22:08', updatedBy: owners.amSun, agent: 'Wezonet', ops: ['编辑'] }
+    ],
+    tt: [
+      { accountId: '12306test', accountName: 'tiktok手动用户', accountFee: '10.00%', status: '停用', updatedAt: '2026-01-07 14:44:54', updatedBy: 'admin(ouweiquan@bestfulfill.com)', agent: 'GIMC-Manual', ops: ['编辑'] },
+      { accountId: '7325263652313890817', accountName: 'HHJC-TT-11-04', accountFee: '3.00%', status: '启用', updatedAt: '2026-06-26 16:10:02', updatedBy: owners.amZhao, agent: 'Madhouse', ops: ['编辑'] }
+    ],
+    other: [
+      { media: 'X', accountId: '260808173220', accountName: 'autotest_x_260808173220', accountFee: '10.00%', status: '停用', updatedAt: '2026-08-08 17:32:29', updatedBy: '欧伟权(ouweiquan@bestfulfill.com)', agent: 'it-test', ops: ['编辑'] },
+      { media: 'Applovin', accountId: '1983200478', accountName: 'Lucas De Souza 1', accountFee: '3.00%', status: '启用', updatedAt: '2026-08-13 16:02:11', updatedBy: owners.amZhao, agent: 'it-test', ops: ['编辑'] }
+    ]
+  };
+
+  // 新增配置可选的广告账户（来自账户管理，带开户代理）
+  const feeAccountPool = {
+    fb: [
+      ...fbAccounts.map(item => ({ accountId: item.accountId, accountName: item.accountName, agent: item.agent })),
+      { accountId: '907805824316408', accountName: 'MX-B-08-729', agent: 'Madhouse' },
+      { accountId: '424547613979954', accountName: 'MX-B-12-553', agent: 'Madhouse' },
+      { accountId: '1292368695505904', accountName: 'MX-G-12-620', agent: 'Gimc' },
+      { accountId: '1446318376445043', accountName: 'IT - TEST -M', agent: 'Gimc' },
+      { accountId: '821285917232112', accountName: 'MX-F-12-2566', agent: 'MeetSocial' },
+      { accountId: '6413944798708812', accountName: 'HQ-W-08-10', agent: 'Wezonet' },
+      { accountId: '1566924120712203', accountName: 'HQ-W-12-13', agent: '-' }
+    ],
+    gg: [
+      ...ggAccounts.map(item => ({ accountId: item.accountId, accountName: item.accountName, agent: item.agent })),
+      { accountId: '6077344284', accountName: 'muxue-HTX0P', agent: 'Gimc' },
+      { accountId: '7470937076', accountName: 'muxue-88DHD', agent: 'Gimc' }
+    ],
+    tt: [
+      ...ttAccounts.map(item => ({ accountId: item.accountId, accountName: item.accountName, agent: item.agent })),
+      { accountId: '7393185783328456721', accountName: 'SZ-MX-G-TT-11-03', agent: 'Gimc' },
+      { accountId: '7665996521594257429', accountName: 'HUACHAO-B-TT-paris-indescents', agent: 'Madhouse' }
+    ],
+    other: otherAccounts.map(item => ({ media: item.media, accountId: item.accountId, accountName: item.accountName, agent: item.agent })).concat([
+      { media: 'Snapchat', accountId: '343434', accountName: 'cestest', agent: 'it-test' },
+      { media: 'Outbrain', accountId: '20260725', accountName: 'Outbrain_test_account', agent: 'it-test' }
+    ])
   };
 
   window.BESTADS_ADMIN_MODULE_CONFIGS = {
@@ -737,26 +781,26 @@
     'fb-recharge-management': orderPage('充值', rechargeRows.fb),
     'fb-deduction-management': orderPage('减款', subtractionRows.fb),
     'fb-clear-management': orderPage('清零', clearRows.fb),
-    'fb-service-fee-config': feePage(fees.fb, false, '服务费配置'),
+    'fb-service-fee-config': feePage(fees.fb, false, '服务费配置', feeAccountPool.fb),
 
     'google-account-management': accountPage('gg', ggAccounts, { tableMinWidth: 2050 }),
     'google-account-allocation': assignPage(false, ggAssign),
     'google-recharge-management': orderPage('充值', rechargeRows.gg),
     'google-deduction-management': orderPage('减款', subtractionRows.gg),
     'google-clear-management': orderPage('清零', clearRows.gg),
-    'google-service-fee-config': feePage(fees.gg, false, '账户服务费'),
+    'google-service-fee-config': feePage(fees.gg, false, '账户服务费', feeAccountPool.gg),
 
     'tt-account-management': accountPage('tt', ttAccounts, { spend: false, mediaAgent: true, tableMinWidth: 1900 }),
     'tt-account-allocation': assignPage(false, ttAssign),
     'tt-recharge-management': orderPage('充值', rechargeRows.tt, false, { preTax: false }),
     'tt-deduction-management': orderPage('减款', subtractionRows.tt),
     'tt-clear-management': orderPage('清零', clearRows.tt),
-    'tt-service-fee-config': feePage(fees.tt, false, '服务费配置'),
+    'tt-service-fee-config': feePage(fees.tt, false, '服务费配置', feeAccountPool.tt),
 
     'other-account-management': accountPage('other', otherAccounts, { media: true, status: false, currency: false, timezone: false, spend: false, age: false, applovinBalance: true, accountIdPlaceholder: '输入广告账户ID', accountNamePlaceholder: '输入广告账户名称', updatedLabel: '更新时间', tableMinWidth: 1780 }),
     'other-account-allocation': assignPage(true, otherAssign),
     'other-recharge-management': orderPage('充值', rechargeRows.other, true, { preTax: false }),
     'other-clear-management': orderPage('清零', clearRows.other, true, { clearUnknownBalance: true }),
-    'other-service-fee-config': feePage(fees.other, true, '账户服务费')
+    'other-service-fee-config': feePage(fees.other, true, '账户服务费', feeAccountPool.other)
   };
 })();
