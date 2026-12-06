@@ -17,7 +17,7 @@
     if (text === '已过期') return `<span class="status-tag status-warning">${esc(text)}</span>`;
     if (text === '无数据') return `<span class="status-tag status-info">${esc(text)}</span>`;
     const cls = /失败|取消|不通过|停用|已退款/.test(text) ? 'status-danger'
-      : /异常|部分/.test(text) ? 'status-warning'
+      : /异常|部分|蓝标金额确认/.test(text) ? 'status-warning'
         : /成功|完成|启用|已扣款|正常/.test(text) ? 'status-success'
           : /待|处理中|未扣款/.test(text) ? 'status-warning'
             : 'status-info';
@@ -105,7 +105,9 @@
   const statusOptions = ['活跃', '停用', '已关闭'];
   const orderStatusOptions = kind => kind === '充值'
     ? ['待处理', '处理中', '完成', '失败', '人工取消']
-    : ['待处理', '处理中', '待复审', '待终审', '审批驳回', '已审批待入账', '完成', '失败', '人工取消'];
+    : kind === '清零'
+      ? ['待处理', '处理中', '蓝标金额确认', '待复审', '待终审', '审批驳回', '已审批待入账', '完成', '失败', '人工取消']
+      : ['待处理', '处理中', '待复审', '待终审', '审批驳回', '已审批待入账', '完成', '失败', '人工取消'];
   const yesNo = ['是', '否'];
   const agents = ['Madhouse', 'Gimc', 'Rockads', 'Panda', 'Wezonet', 'MeetSocial', 'it-test'];
   const currencies = ['USD', 'EUR', 'GBP', 'HKD'];
@@ -489,10 +491,12 @@
       { key: 'walletCurrency', label: '钱包币种', width: 100 },
       { key: 'walletAmount', label: '增加金额', width: 120, num: true, format: amount }
     ] : [
+      { key: 'cBalance', label: '蓝标的清零金额', width: 140, num: true, format: amount, help: '蓝标回包中的清零金额。仅蓝标清零有值。' },
+      { key: 'clearRefundAmount', label: '蓝标退回我司钱包的金额', width: 190, num: true, format: amount, help: '蓝标退回我司钱包的金额。仅蓝标清零有值。' },
       { key: 'walletCurrency', label: '钱包币种', width: 100 },
       { key: 'walletAmount', label: '增加金额', width: 120, num: true, format: amount }
     ]),
-    { key: 'status', label: '状态', width: 120, format: tag },
+    { key: 'status', label: '状态', width: kind === '清零' ? 140 : 120, format: tag },
     ...(kind === '充值' ? [] : [
       { key: 'approvalStage', label: '审批进度', width: 160 },
       { key: 'processor', label: '处理人', width: 120, format: person }
@@ -514,12 +518,14 @@
     ],
     filterClass: 'cols-5',
     selectable: true,
-    tableMinWidth: kind === '充值' ? (media ? 3410 : 3310) : kind === '减款' ? 2840 : (media ? 3140 : 3040),
-    opsWidth: kind === '充值' ? 180 : 260,
+    tableMinWidth: kind === '充值' ? (media ? 3410 : 3310) : kind === '减款' ? 2840 : (media ? 3460 : 3360),
+    opsWidth: kind === '充值' ? 180 : 280,
     columns: orderColumns(kind, media, options),
     rows,
-    footerNote: kind === '充值' ? undefined : kind === '清零'
-      ? '无 API 单笔处理成功须截图后交飞书。通过前不加钱包。'
+    footerNote: kind === '充值'
+      ? '已对接 API 的代理：充值发起满 1 小时仍未完成时，向「待人工处理」同一飞书群发超时提醒；充值状态不自动变更。'
+      : kind === '清零'
+      ? '蓝标清零：两金额一致才自动完成并入账；不一致或单字段超 48 小时进「蓝标金额确认」，人工录入实际清零金额且不超过两个参考值中的较大值。进入确认态发飞书，接收群与「待人工处理」相同。无 API 单仍须截图后交飞书，通过前不加钱包。'
       : '无 API 人工成功入账：先填金额和截图，系统比对后交飞书复审；≥5000 USD 或倍率 ≥ 2 再终审。通过前不加钱包。处理成功不可批量。',
     modals: {
       [`发起${kind}`]: kind === '充值'
@@ -688,6 +694,13 @@
 
   const clearRows = {
     fb: [
+      { orderId: 'AD20261206100000001', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '客户API', source: '客户API', submittedAt: '2026-12-06 10:00:12', accountId: '907805824316408', accountName: 'MX-B-08-729', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '120.00', cBalance: '120.00', clearRefundAmount: '120.00', walletCurrency: 'USD', walletAmount: '120.00', status: '完成', completedAt: '2026-12-06 10:02:40', actualDate: '-', approvalStage: '-', processor: '-', remark: '蓝标两金额一致，系统自动入账', selectable: false, ops: [] },
+      { orderId: 'AD20261206103000002', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '管理员', source: '运营端', submittedAt: '2026-12-06 10:30:08', accountId: 'ACCT-BF-UNDER-01', accountName: 'BF-UNDER-1689', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '1,689.58', cBalance: '1,689.58', clearRefundAmount: '74.07', walletCurrency: 'USD', walletAmount: '0', status: '蓝标金额确认', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '少退：两金额不一致。已发飞书。入账上限取较大值 1,689.58', ops: ['确认金额'] },
+      { orderId: 'AD20261206104500003', customerId: '3472', customerName: 'test金额变动', merchantId: '14229', submitter: '管理员', source: '运营端', submittedAt: '2026-12-06 10:45:21', accountId: 'ACCT-BF-OVER-01', accountName: 'BF-OVER-5763', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '5,763.17', cBalance: '5,763.17', clearRefundAmount: '42,676.61', walletCurrency: 'USD', walletAmount: '0', status: '蓝标金额确认', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '多退：两金额不一致。已发飞书。入账上限取较大值 42,676.61', ops: ['确认金额'] },
+      { orderId: 'AD20261206110000004', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '客户API', source: '客户API', submittedAt: '2026-12-06 11:00:05', accountId: 'ACCT-BF-ONE-WAIT', accountName: 'BF-ONE-FIELD-WAIT', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '880.00', cBalance: '880.00', clearRefundAmount: '-', walletCurrency: 'USD', walletAmount: '0', status: '处理中', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '仅蓝标的清零金额有值，发起未满 48 小时，继续处理中', ops: [] },
+      { orderId: 'AD20261204120000005', customerId: '3472', customerName: 'test金额变动', merchantId: '14229', submitter: '管理员', source: '运营端', submittedAt: '2026-12-04 12:00:00', accountId: 'ACCT-BF-ONE-TO', accountName: 'BF-ONE-FIELD-TIMEOUT', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '-', cBalance: '-', clearRefundAmount: '256.40', walletCurrency: 'USD', walletAmount: '0', status: '蓝标金额确认', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '仅蓝标退回我司钱包的金额有值，且已超 48 小时。已发飞书。入账上限 256.40', ops: ['确认金额'] },
+      { orderId: 'AD20261201150000006', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '管理员', source: '运营端', submittedAt: '2026-12-01 15:00:00', accountId: 'ACCT-BF-EMPTY', accountName: 'BF-BOTH-EMPTY', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '-', cBalance: '-', clearRefundAmount: '-', walletCurrency: 'USD', walletAmount: '0', status: '处理中', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '两字段均无值，一直保持处理中，不进蓝标金额确认', ops: [] },
+      { orderId: 'AD20261204180000007', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '管理员', source: '运营端', submittedAt: '2026-12-04 18:00:00', accountId: 'ACCT-BF-AUTO', accountName: 'BF-AUTO-EQUAL-DEMO', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '500.00', cBalance: '500.00', clearRefundAmount: '-', walletCurrency: 'USD', walletAmount: '0', status: '蓝标金额确认', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '单字段超时进人工。点「模拟蓝标补齐一致」可看自动完成', ops: ['确认金额', '模拟蓝标补齐一致'], demoAutoEqual: true },
       { orderId: 'AD20261009141800001', customerId: '102', customerName: 'adstest', merchantId: '1128', submitter: '客户API', source: '客户API', submittedAt: '2026-10-09 14:18:06', accountId: '907805824316408', accountName: 'MX-B-08-729', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '88.00', walletCurrency: 'USD', walletAmount: '0', status: '处理中', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', remark: '客户通过 API 发起', ops: ['处理成功', '媒体已完成', '标记媒体失败'] },
       { orderId: 'AD202605011372535951555066', customerId: '5201', customerName: '事故客户', merchantId: '18888', submitter: '充值组', submittedAt: '2026-05-01 11:18:02', accountId: '1372535951555066', accountName: 'INCIDENT-CLEAR-01', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Gimc', amount: '340.14', walletCurrency: 'USD', walletAmount: '0', status: '待处理', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', ocrMode: 'base', remark: '事故对照：基准 340.14。默认识别为基准。若输入 34014，识别不一致只作参考，仍可交飞书；倍率 ≥ 2 进终审。', ops: ['处理成功', '媒体已完成', '标记媒体失败'] },
       { orderId: 'AD20260922084900010', customerId: '3472', customerName: 'test金额变动', merchantId: '14229', submitter: '管理员', submittedAt: '2026-09-22 08:49:00', accountId: 'ACCT-10X-4999', accountName: 'RATIO-10X-01', bindCard: '否', cardSnapshot: '-', currency: 'USD', agent: 'Madhouse', amount: '49.99', walletCurrency: 'USD', walletAmount: '0', status: '待处理', completedAt: '-', actualDate: '-', approvalStage: '-', processor: '-', ocrMode: 'input', remark: '倍率样例：基准 49.99。识别选「与录入一致」后输入 4999，可提交并进终审。', ops: ['处理成功', '媒体已完成', '标记媒体失败'] },

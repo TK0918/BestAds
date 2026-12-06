@@ -398,8 +398,12 @@
     return (order?.inbounds || []).some(item => item.status === '处理中');
   }
 
+  function isOpenAdReturn(status) {
+    return status === '处理中' || status === '蓝标金额确认';
+  }
+
   function blocksAdReturn(order) {
-    return (order?.clears || []).some(item => item.status === '处理中' && item.type !== '充值');
+    return (order?.clears || []).some(item => isOpenAdReturn(item.status) && item.type !== '充值');
   }
 
   function blocksDeduct(order) {
@@ -409,15 +413,15 @@
   function deductBlockMessage(order) {
     const parts = [];
     if (blocksInbound(order)) parts.push('有处理中的入账单');
-    if (blocksAdReturn(order)) parts.push('有处理中的清零或减款');
+    if (blocksAdReturn(order)) parts.push('有未完成的清零或减款（含蓝标金额确认）');
     return parts.length ? `${parts.join('，')}，不能扣款` : '';
   }
 
   function clearLimit(order, account) {
     if (roundMoney(account.balance) <= 0) return { ok: false, reason: '余额为 0' };
     if (roundMoney(account.recentSpend) > 0) return { ok: false, reason: '近2天有消耗' };
-    const task = (order.clears || []).find(item => item.accountId === account.accountId && item.status === '处理中');
-    if (task) return { ok: false, reason: `已有处理中的${task.type || '清零'}` };
+    const task = (order.clears || []).find(item => item.accountId === account.accountId && isOpenAdReturn(item.status));
+    if (task) return { ok: false, reason: `已有未完成的${task.type || '清零'}（${task.status}）` };
     if (account.hasApi === false) return { ok: true, manual: true, reason: '可提交，待人工' };
     return { ok: true, manual: false, reason: '可清零' };
   }
@@ -526,7 +530,7 @@
         { media: 'Google', accountId: '6077344284', name: 'muxue-HTX0P', accountStatus: '停用', balance: 80, recentSpend: 15.2, hasApi: true, cardBound: false }
       ],
       clears: [
-        { id: 'AD202611210001', type: '清零', accountId: '821285917232112', amount: 120, status: '处理中' }
+        { id: 'AD202611210001', type: '清零', accountId: '821285917232112', amount: 120, status: '蓝标金额确认', note: '蓝标两金额不一致，待确认入账金额' }
       ],
       inbounds: [],
       debits: [],

@@ -70,6 +70,9 @@
   }
   function opsFor(row, kind) {
     const view = row.approval ? ['查看审批'] : [];
+    if (row.status === '蓝标金额确认') {
+      return row.demoAutoEqual ? ['确认金额', '模拟蓝标补齐一致', ...view] : ['确认金额', ...view];
+    }
     if (row.status === '待复审') return ['飞书复审', ...view];
     if (row.status === '待终审') return ['飞书终审', ...view];
     if (row.status === '已审批待入账') return ['重试入账', ...view];
@@ -79,6 +82,112 @@
         : ['处理成功', '媒体已完成', '标记媒体失败', ...view];
     }
     return view.length ? view : (row.ops || []);
+  }
+  function creditCap(row) {
+    const hasBalance = hasAmount(row.cBalance);
+    const hasRefund = hasAmount(row.clearRefundAmount);
+    if (hasBalance && hasRefund) {
+      return Math.max(parseAmount(row.cBalance), parseAmount(row.clearRefundAmount));
+    }
+    if (hasBalance) return parseAmount(row.cBalance);
+    if (hasRefund) return parseAmount(row.clearRefundAmount);
+    return null;
+  }
+  function displayAmount(value) {
+    if (!hasAmount(value)) return '-';
+    return Number(parseAmount(value)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function helpTip(text) {
+    const content = String(text || '').trim();
+    return content
+      ? `<span class="admin-help-tip" tabindex="0" role="img" aria-label="${esc(content)}" title="${esc(content)}" data-tooltip="${esc(content)}">${icon('question-circle')}</span>`
+      : '';
+  }
+  function confirmAmountModal(row) {
+    const currency = row.currency || row.walletCurrency || 'USD';
+    const cap = creditCap(row);
+    const capText = cap == null ? '无可用上限（两字段均无值）' : formatMoney(cap, currency);
+    const suggested = cap == null ? '' : String(cap);
+    const balanceHelp = '蓝标回包中的清零金额。表示蓝标侧该次清零对应的账户金额。';
+    const refundHelp = '蓝标退回我司钱包的金额。表示我们资金账户实际收到的钱。';
+    const capHelp = '可录入的最高金额。两个字段都有值时取较大者；只有一个有值时取该值。超过上限不能提交。';
+    const amountHelp = '确认后按此金额给客户钱包入账，作为本次实际清零金额。必须小于等于入账上限；确认后由广告侧向 Fund 发入账指令。';
+    return `<div class="modal-backdrop"><section class="modal modal-md"><div class="modal__header"><h2 class="modal__title">蓝标金额确认</h2><button class="modal__close" type="button" data-modal-close>${icon('times')}</button></div><div class="modal__body"><div class="notice">金额未确认前不加客户钱包。实际清零金额必须 ≤ 两个参考值中的较大值。进入本状态时已向「待人工处理」同一飞书群发通知。确认后由广告侧向 Fund 发入账指令。</div><div class="detail-grid" data-madhouse-confirm-amount data-order-id="${esc(row.orderId || '')}"><div><dt>清零ID</dt><dd>${esc(row.orderId || '-')}</dd></div><div><dt>一代</dt><dd>${esc(row.agent || '-')}</dd></div><div><dt>广告账户</dt><dd>${esc((row.accountName || '-') + ' / ' + (row.accountId || '-'))}</dd></div><div><dt>客户 / 商户ID</dt><dd>${esc((row.customerName || '-') + ' / ' + (row.merchantId || '-'))}</dd></div><div><dt>蓝标的清零金额${helpTip(balanceHelp)}</dt><dd>${esc(displayAmount(row.cBalance))}</dd></div><div><dt>蓝标退回我司钱包的金额${helpTip(refundHelp)}</dt><dd>${esc(displayAmount(row.clearRefundAmount))}</dd></div><div><dt>入账上限${helpTip(capHelp)}</dt><dd>${esc(capText)}</dd></div></div><div class="form-grid"><div class="form-field"><label>实际清零金额${helpTip(amountHelp)}</label><input data-confirm-amount type="text" inputmode="decimal" value="${esc(suggested)}" placeholder="输入实际清零金额"></div><div class="form-field full"><label>备注</label><textarea data-confirm-remark placeholder="可选">${esc(row.confirmRemark || '')}</textarea></div></div></div><div class="modal__footer"><button type="button" class="btn btn-default" data-modal-close>取消</button><button type="button" class="btn btn-primary" data-modal-submit>确认入账</button></div></section></div>`;
+  }
+  function submitMadhouseConfirm(backdrop) {
+    const row = ctx?.state?.processingRow;
+    if (!row) {
+      ctx.showToast('未找到待确认工单', 'error');
+      return true;
+    }
+    const raw = backdrop.querySelector('[data-confirm-amount]')?.value;
+    if (!hasAmount(raw)) {
+      ctx.showToast('请输入实际清零金额', 'error');
+      return true;
+    }
+    const amount = parseAmount(raw);
+    if (amount < 0) {
+      ctx.showToast('实际清零金额不能小于 0', 'error');
+      return true;
+    }
+    const cap = creditCap(row);
+    if (cap == null) {
+      ctx.showToast('两字段均无值，不能确认入账', 'error');
+      return true;
+    }
+    if (amount - cap > 0.009) {
+      ctx.showToast(`实际清零金额不能超过上限 ${displayAmount(cap)}`, 'error');
+      return true;
+    }
+    const currency = row.currency || row.walletCurrency || 'USD';
+    const remark = String(backdrop.querySelector('[data-confirm-remark]')?.value || '').trim();
+    row.actualAmount = displayAmount(amount);
+    row.walletAmount = displayAmount(amount);
+    row.walletCurrency = currency;
+    row.status = '完成';
+    row.completedAt = nowText();
+    row.processor = currentRole().name;
+    row.confirmRemark = remark;
+    row.demoAutoEqual = false;
+    row.remark = remark
+      ? `人工确认入账 ${formatMoney(amount, currency)}。${remark}`
+      : `人工确认入账 ${formatMoney(amount, currency)}。已向 Fund 发入账指令（原型）`;
+    row.selectable = false;
+    applyOps(row, pageKind());
+    ctx.state.processingRow = null;
+    ctx.closeModal();
+    ctx.render();
+    ctx.showToast('已确认金额并完成（原型）', 'success');
+    return true;
+  }
+  function simulateMadhouseAutoEqual(row) {
+    if (row.status !== '蓝标金额确认') {
+      ctx.showToast('仅蓝标金额确认单可模拟补齐', 'error');
+      return;
+    }
+    const currency = row.currency || row.walletCurrency || 'USD';
+    if (!hasAmount(row.cBalance) && !hasAmount(row.clearRefundAmount)) {
+      ctx.showToast('没有可对齐的金额', 'error');
+      return;
+    }
+    const base = hasAmount(row.cBalance)
+      ? parseAmount(row.cBalance)
+      : parseAmount(row.clearRefundAmount);
+    const text = displayAmount(base);
+    row.cBalance = text;
+    row.clearRefundAmount = text;
+    row.amount = text;
+    row.actualAmount = text;
+    row.walletAmount = text;
+    row.walletCurrency = currency;
+    row.status = '完成';
+    row.completedAt = nowText();
+    row.demoAutoEqual = false;
+    row.remark = `蓝标补齐后两金额一致（${formatMoney(base, currency)}），系统自动入账`;
+    row.selectable = false;
+    applyOps(row, pageKind());
+    ctx.render();
+    ctx.showToast('两金额已一致，系统自动完成（原型）', 'success');
   }
   function applyOps(row, kind) {
     row.ops = opsFor(row, kind);
@@ -496,6 +605,19 @@
 
   function handleRowAction(action, row) {
     if (!isTargetPage()) return false;
+    if (action === '确认金额') {
+      if (row.status !== '蓝标金额确认') {
+        ctx.showToast('当前状态不能确认金额', 'error');
+        return true;
+      }
+      ctx.state.processingRow = row;
+      ctx.openModal(confirmAmountModal(row));
+      return true;
+    }
+    if (action === '模拟蓝标补齐一致') {
+      simulateMadhouseAutoEqual(row);
+      return true;
+    }
     if (/处理成功|媒体已完成/.test(action)) {
       openProcess(action, row);
       return true;
@@ -535,6 +657,9 @@
 
   function handleModalSubmit(backdrop) {
     if (!backdrop) return false;
+    if (backdrop.querySelector('[data-madhouse-confirm-amount]')) {
+      return submitMadhouseConfirm(backdrop);
+    }
     if (backdrop.querySelector('[data-clear-approval-process]')) {
       submitProcess(backdrop.querySelector('[data-clear-approval-process]'));
       return true;
