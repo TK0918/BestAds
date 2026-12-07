@@ -1,3 +1,7 @@
+#### 2026-12-07 - V 2.58.1 原型与 PRD 推送 Git
+
+提交 `578a39b` 并推送 `main`：含 `PRD/V 2.58.1 蓝标清零问题根治.md`、清零/系统字典原型、`SHELL_VERSION`=`20261207-v2581-fund-visible`、总索引与进度摘要。公网原型：清零 `https://tk0918.github.io/BestAds/admin-system/daily-work/clear-management.html`；系统字典 `https://tk0918.github.io/BestAds/admin-system/main-functions/system-config.html`。
+
 #### 2026-12-07 - V 2.58.1 蓝标清零问题根治：版本更名并并入 Fund 可见小优化
 
 本地 `PRD/V 2.59 蓝标清零金额确认.md` 更名为 `PRD/V 2.58.1 蓝标清零问题根治.md`（0.5）；原独立「交易类型 Fund调整金额是否可见」PRD 内容并入第 12 章小优化后删除。去掉待确认事项。飞书 Wiki `JPklwWgwNiWlQGksUWRclrVRnyv` 全文覆盖同步；误建的独立 Fund 可见 Wiki 删除。
