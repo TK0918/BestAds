@@ -399,7 +399,7 @@
   }
 
   function isOpenAdReturn(status) {
-    return status === '处理中' || status === '蓝标金额确认';
+    return status === '处理中' || status === '待人工处理';
   }
 
   function blocksAdReturn(order) {
@@ -413,7 +413,7 @@
   function deductBlockMessage(order) {
     const parts = [];
     if (blocksInbound(order)) parts.push('有处理中的入账单');
-    if (blocksAdReturn(order)) parts.push('有未完成的清零或减款（含蓝标金额确认）');
+    if (blocksAdReturn(order)) parts.push('有未完成的清零或减款（含待人工处理）');
     return parts.length ? `${parts.join('，')}，不能扣款` : '';
   }
 
@@ -530,7 +530,7 @@
         { media: 'Google', accountId: '6077344284', name: 'muxue-HTX0P', accountStatus: '停用', balance: 80, recentSpend: 15.2, hasApi: true, cardBound: false }
       ],
       clears: [
-        { id: 'AD202611210001', type: '清零', accountId: '821285917232112', amount: 120, status: '蓝标金额确认', note: '蓝标两金额不一致，待确认入账金额' }
+        { id: 'AD202611210001', type: '清零', accountId: '821285917232112', amount: 120, status: '待人工处理', note: '蓝标两金额不一致，待人工处理入账金额' }
       ],
       inbounds: [],
       debits: [],

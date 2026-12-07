@@ -203,11 +203,49 @@
     'system-dict': {
       title: '系统字典',
       tabs: [
-        dictTab('transaction-type', '交易类型', [
-          row(['728', '更新字典_260808173026', '启用', '2026-08-08 17:30:50', people.ou], { status: '启用', ops: ['编辑', '禁用'] }),
-          row(['727', '更新字典_260807173132', '启用', '2026-08-07 17:31:41', people.ou], { status: '启用', ops: ['编辑', '禁用'] }),
-          row(['726', '测试停用交易类型', '停用', '2026-08-06 17:30:56', people.admin], { status: '停用', ops: ['编辑', '启用'] })
-        ]),
+        (() => {
+          const fundVisibleOps = fundVisible => (fundVisible === '启用' ? ['停用Fund可见'] : ['启用Fund可见']);
+          const statusOps = status => (status === '启用' ? ['禁用'] : ['启用']);
+          const txRow = (values, extra = {}) => {
+            const status = extra.status || values[3] || '启用';
+            const fundVisible = extra.fundVisible || values[2] || '启用';
+            return row(values, {
+              ...extra,
+              name: values[1],
+              status,
+              fundVisible,
+              ops: ['编辑', ...statusOps(status), ...fundVisibleOps(fundVisible)]
+            });
+          };
+          const txFields = [
+            ...dictFields('交易类型'),
+            { key: 'fundVisible', label: 'Fund调整金额是否可见', control: 'select', options: statusOptions, placeholder: '选择是否对 Fund 调额可见', help: '启用后，Fund 在调整金额时可选择展示该广告交易类型；停用则不展示。存量默认启用。' }
+          ];
+          return {
+            id: 'transaction-type',
+            label: '交易类型',
+            actions: [{ id: 'create-transaction-type', label: '新增交易类型', icon: 'plus', primary: true }],
+            tableMinWidth: 1380,
+            opsWidth: 260,
+            columns: columns(
+              ['ID', '名称', 'Fund调整金额是否可见', '状态', '更新时间', '操作人'],
+              { left: ['名称', '操作人'], status: ['Fund调整金额是否可见', '状态'], person: ['操作人'], widths: [90, 240, 180, 110, 180, 240] }
+            ),
+            rows: [
+              txRow(['728', '更新字典_260808173026', '启用', '启用', '2026-08-08 17:30:50', people.ou], { status: '启用', fundVisible: '启用' }),
+              txRow(['727', '更新字典_260807173132', '停用', '启用', '2026-08-07 17:31:41', people.ou], { status: '启用', fundVisible: '停用' }),
+              txRow(['726', '测试停用交易类型', '启用', '停用', '2026-08-06 17:30:56', people.admin], { status: '停用', fundVisible: '启用' })
+            ],
+            footerNote: '「Fund调整金额是否可见」供 Fund 调额时判断是否展示该广告交易类型。与字典「状态」相互独立；存量与新增默认均为启用。行操作「启用Fund可见 / 停用Fund可见」只改该字段。',
+            modals: {
+              '新增交易类型': { title: '新增交易类型', fields: txFields },
+              '编辑': { title: '编辑交易类型', fields: txFields },
+              ...commonModals,
+              '启用Fund可见': { type: 'confirm', title: '启用Fund可见', copy: '确认启用「Fund调整金额是否可见」？启用后 Fund 调额时可展示该交易类型。' },
+              '停用Fund可见': { type: 'confirm', title: '停用Fund可见', danger: true, copy: '确认停用「Fund调整金额是否可见」？停用后 Fund 调额时不再展示该交易类型。' }
+            }
+          };
+        })(),
         dictTab('account-type', '广告账户类型', [
           row(['241', '广告账户类型123', '停用', '2026-06-29 15:53:06', people.ou], { status: '停用', ops: ['编辑', '启用'] }),
           row(['238', 'Applovin', '启用', '2026-04-08 15:43:23', people.cheng], { status: '启用', ops: ['编辑', '禁用'] }),

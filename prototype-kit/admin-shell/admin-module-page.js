@@ -4428,6 +4428,18 @@
         openModal(confirmModal(action, `确定要${esc(action)}「${esc(row.c2 || '当前标签')}」吗？`, action === '禁用'));
         return;
       }
+      if (tab.id === 'transaction-type' && /Fund可见/.test(action)) {
+        state.processingRow = row;
+        state.processingAction = action;
+        openModal(confirmModal(action, `确定要${esc(action)}「${esc(row.c1 || '当前交易类型')}」吗？`, /停用/.test(action)));
+        return;
+      }
+      if (tab.id === 'transaction-type' && /^(启用|禁用)$/.test(action)) {
+        state.processingRow = row;
+        state.processingAction = action;
+        openModal(confirmModal(action, `确定要${esc(action)}「${esc(row.c1 || '当前交易类型')}」吗？`, action === '禁用'));
+        return;
+      }
       const rebateApi = window.BESTADS_CUSTOMER_REBATE;
       if (config.customerRebate && rebateApi) {
         if (action === '规则配置') {
@@ -5526,6 +5538,57 @@
           closeModal();
           render();
           showToast(`标签已${target.c4}（原型）`, enabled ? 'success' : 'info');
+          return;
+        }
+        if (tab.id === 'transaction-type' && state.processingRow && /Fund可见|^(启用|禁用)$/.test(state.processingAction || '')) {
+          const target = state.processingRow;
+          const action = state.processingAction || '';
+          const refreshTxOps = row => {
+            const statusOps = row.status === '启用' ? ['禁用'] : ['启用'];
+            const fundOps = row.fundVisible === '启用' ? ['停用Fund可见'] : ['启用Fund可见'];
+            row.ops = ['编辑', ...statusOps, ...fundOps];
+          };
+          if (/Fund可见/.test(action)) {
+            const enabled = action === '启用Fund可见';
+            target.fundVisible = enabled ? '启用' : '停用';
+            target.c2 = target.fundVisible;
+          } else {
+            const enabled = action === '启用';
+            target.status = enabled ? '启用' : '停用';
+            target.c3 = target.status;
+          }
+          target.c4 = currentTimestamp();
+          target.c5 = '管理员(admin@bestfulfill.com)';
+          refreshTxOps(target);
+          state.processingRow = null;
+          state.processingAction = null;
+          closeModal();
+          render();
+          showToast(/Fund可见/.test(action) ? `Fund调整金额是否可见已${target.fundVisible}（原型）` : `交易类型已${target.status}（原型）`, (target.fundVisible === '启用' || target.status === '启用') && !/停用|禁用/.test(action) ? 'success' : 'info');
+          return;
+        }
+        if (tab.id === 'transaction-type' && state.processingAction === '编辑' && state.processingRow && backdrop.querySelector('[name="fundVisible"]')) {
+          const target = state.processingRow;
+          const name = backdrop.querySelector('[name="name"]')?.value.trim();
+          const fundVisible = backdrop.querySelector('[name="fundVisible"]')?.value || '启用';
+          const status = backdrop.querySelector('[name="status"]')?.value || '启用';
+          if (name) {
+            target.c1 = name;
+          }
+          target.fundVisible = fundVisible === '停用' ? '停用' : '启用';
+          target.c2 = target.fundVisible;
+          target.status = status === '停用' ? '停用' : '启用';
+          target.c3 = target.status;
+          target.c4 = currentTimestamp();
+          target.c5 = '管理员(admin@bestfulfill.com)';
+          const statusOps = target.status === '启用' ? ['禁用'] : ['启用'];
+          const fundOps = target.fundVisible === '启用' ? ['停用Fund可见'] : ['启用Fund可见'];
+          target.ops = ['编辑', ...statusOps, ...fundOps];
+          state.processingRow = null;
+          state.processingAction = null;
+          closeModal();
+          render();
+          showToast('交易类型已保存（原型）', 'success');
           return;
         }
         if (tab.id === 'category-tag' && backdrop.querySelector('[name="level"]')) {

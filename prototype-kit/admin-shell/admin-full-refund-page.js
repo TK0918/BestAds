@@ -160,10 +160,10 @@
     document.head.appendChild(style);
   }
 
-  function unfinished(list, includeMadhouseConfirm = false) {
+  function unfinished(list, includeManualPending = false) {
     return (list || []).filter(item => (
       item.status === '处理中'
-      || (includeMadhouseConfirm && item.status === '蓝标金额确认')
+      || (includeManualPending && item.status === '待人工处理')
     ));
   }
 
@@ -185,7 +185,7 @@
   function adTaskAction(order, item) {
     if (order.status === '已取消' || order.status === '已退款') return '-';
     if (item.type === '充值') return '-';
-    if (item.status === '蓝标金额确认') return '请到清零页确认金额';
+    if (item.status === '待人工处理') return '请到清零页处理成功';
     if (item.status !== '处理中') return '-';
     return `<button class="btn btn-default" type="button" data-refund-act="complete-ad" data-task-id="${esc(item.id)}">入账完成</button>`;
   }
@@ -223,7 +223,7 @@
       ${order.status === '处理中' ? '' : `<h3>业务备注</h3><p>${esc(order.businessRemark || '-')}</p>`}
       ${order.status === '待财务核对' ? '' : `<h3>财务备注</h3><p>${esc(order.financeRemark || '-')}</p>`}
       <h3>未完成的广告账户充值 / 清零 / 减款</h3>
-      <p class="muted">清零或减款还在处理中、或蓝标金额确认未完成时，不能确认扣款。入账完成后钱回到钱包，参考可退金额跟着增加。广告账户充值不拦截确认扣款。</p>
+      <p class="muted">清零或减款还在处理中、或待人工处理未完成时，不能确认扣款。入账完成后钱回到钱包，参考可退金额跟着增加。广告账户充值不拦截确认扣款。</p>
       <div class="table-scroll"><table class="admin-table"><thead><tr><th>单号</th><th>类型</th><th>广告账户ID</th><th>金额</th><th>状态</th><th>说明</th><th>操作</th></tr></thead><tbody>${taskRows}</tbody></table></div>
       <h3>未完成的在线充值 / 线下转账</h3>
       <p class="muted">这些入账还在处理中时，不能确认扣款。入账完成后参考可退金额跟着增加。</p>
