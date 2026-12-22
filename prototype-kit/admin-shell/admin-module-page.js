@@ -3521,6 +3521,15 @@
       render();
       showToast('已解除选中账户绑定，当前列表已更新（原型）', 'success');
     }
+    function pendingUnbindAdjustments(selectedRows) {
+      const ids = new Set((selectedRows || []).map(row => String(row.accountId)));
+      return (config.pendingAdjustments || []).filter(item => ids.has(String(item.accountId)));
+    }
+    function unbindPendingModal(selectedRows, pending) {
+      const accountCount = new Set(pending.map(item => String(item.accountId))).size;
+      const body = pending.map(item => `<tr><td class="left"><span class="merchant-id">${esc(item.accountId)}</span></td><td class="left">${esc(item.accountName || '-')}</td><td class="left">${esc(item.customerName || '-')}</td><td>${esc(item.kind)}</td><td class="left">${esc(item.orderId)}</td><td>${esc(item.status)}</td></tr>`).join('');
+      return `<div class="modal-backdrop" data-confirm-action="confirm-remove-selected"><section class="modal modal-lg"><div class="modal__header"><h2 class="modal__title">解绑前提醒</h2><button class="modal__close" type="button" data-modal-close>${icon('times')}</button></div><div class="modal__body"><div class="notice notice--warning">本次已选 ${selectedRows.length} 个账户，其中 ${accountCount} 个还有未完成的充值、清零或减款。调额过程中变更绑定关系，如果调额失败，金额退回可能出错。继续解绑仍会解除全部已选账户。</div><div class="table-scroll"><table class="admin-table result-table"><thead><tr><th class="left">广告账户ID</th><th class="left">广告账户名称</th><th class="left">客户名称</th><th>调额类型</th><th class="left">单据ID</th><th>状态</th></tr></thead><tbody>${body}</tbody></table></div></div><div class="modal__footer"><button type="button" class="btn btn-default" data-modal-close>取消</button><button type="button" class="btn btn-primary" data-modal-submit>继续解绑</button></div></section></div>`;
+    }
     function markSelectedRowsFailed(tab) {
       const selected = selectedSet(tab);
       tab.rows = (tab.rows || []).map((row, index) => {
@@ -4806,6 +4815,10 @@
           openModal(locationFeeFeishuModal(overview?.rows || []));
           return;
         }
+        if (actionButton.dataset.action === 'batch-release' && document.body.dataset.adminPage === 'location-fee') {
+          window.BESTADS_LOCATION_FEE_BATCH?.open?.();
+          return;
+        }
         if (actionButton.dataset.action === 'edit-market-threshold') {
           const setting = tabs.find(item => item.id === 'auto-topup-setting');
           openModal(locationFeeMarketThresholdModal(setting?.market));
@@ -4834,6 +4847,11 @@
           return;
         }
         if (actionButton.dataset.action === 'download-template') {
+          if (document.body.dataset.adminPage === 'location-fee' && tab.id === 'overview') {
+            window.BESTADS_LOCATION_FEE_BATCH?.downloadTemplate?.();
+            showToast('已开始下载批量释放模板（原型）', 'success');
+            return;
+          }
           if (tab.importTemplate) {
             downloadImportTemplate(tab.importTemplate);
             return;
@@ -4857,6 +4875,13 @@
         if (actionButton.hasAttribute('data-requires-selection') && selectedSet(tab).size === 0) { showToast('请先勾选需要操作的广告账户', 'error'); return; }
         const actionLabel = actionButton.dataset.actionLabel || actionButton.textContent.trim();
         const selectedRows = Array.from(selectedSet(tab)).map(index => rows(tab)[index]).filter(Boolean);
+        if (actionButton.dataset.action === 'batch-unbind') {
+          const pending = pendingUnbindAdjustments(selectedRows);
+          if (pending.length) {
+            openModal(unbindPendingModal(selectedRows, pending));
+            return;
+          }
+        }
         if (window.BESTADS_CLEAR_APPROVAL?.handleToolbar(actionLabel, selectedRows)) return;
         if (window.BESTADS_SERVICE_FEE?.handleToolbar?.(actionLabel, selectedRows, {
           tab, config, render, openModal, showToast, closeModal, clearSelection: () => selectedSet(tab).clear()
@@ -4966,6 +4991,7 @@
       }
     });
     document.body.addEventListener('click', event => {
+      if (window.BESTADS_LOCATION_FEE_BATCH?.handleClick?.(event)) return;
       const pageShareCopy = event.target.closest('[data-page-share-copy]');
       if (pageShareCopy) {
         const text = pageShareCopy.getAttribute('data-page-share-value') || pageShareCopy.getAttribute('data-page-share-url') || pageShareCopy.textContent || '';
@@ -5131,6 +5157,10 @@
       }
       if (event.target.closest('[data-modal-submit]')) {
         const backdrop = event.target.closest('.modal-backdrop');
+        if (window.BESTADS_LOCATION_FEE_BATCH?.handleSubmit && backdrop?.matches('[data-location-fee-batch]')) {
+          window.BESTADS_LOCATION_FEE_BATCH.handleSubmit(backdrop);
+          return;
+        }
         if (window.BESTADS_CLEAR_APPROVAL?.handleModalSubmit(backdrop)) return;
         if (window.BESTADS_AGENCY_RECON?.handleSubmit?.(backdrop, {
           tabs, config, state, render, openModal, showToast, closeModal
@@ -5951,6 +5981,14 @@
     window.BESTADS_CLEAR_APPROVAL?.attach({
       state,
       activeTab,
+      openModal,
+      closeModal,
+      showToast,
+      render,
+      currentTimestamp
+    });
+    window.BESTADS_LOCATION_FEE_BATCH?.attach({
+      tabs,
       openModal,
       closeModal,
       showToast,

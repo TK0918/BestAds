@@ -100,6 +100,7 @@
 
   const dateRange = label => ({ key: 'date', label, type: 'date', placeholder: '开始时间' });
   const select = (key, label, options, placeholder = '请选择') => ({ key, label, type: 'select', options, placeholder });
+  const multiselect = (key, label, options, placeholder = '请选择') => ({ key, label, type: 'multiselect', options, placeholder });
   const input = (key, label, placeholder) => ({ key, label, placeholder });
 
   const statusOptions = ['活跃', '停用', '已关闭'];
@@ -120,6 +121,18 @@
     amZhao: '赵六(zhaoliu@bestfulfill.com)',
     amSun: '孙八(sunba@bestfulfill.com)'
   };
+
+  const openingCurrentOwners = {
+    '102': { bd: '汤秀梅(001790)', am: '李志伟(001509)' },
+    '3472': { bd: '谭英就(001367)', am: '李志伟(001509)' },
+    '2688': { bd: '冯永俊(001967)', am: '李志伟(001509)' },
+    '2658': { bd: '谭英就(001367)', am: '邓港(002235)' },
+    '2853': { bd: '-', am: '李志伟(001509)' },
+    '4901': { bd: '-', am: '-' },
+    '4770': { bd: '-', am: '-' }
+  };
+  const openingBdOptions = ['汤秀梅(001790)', '谭英就(001367)', '冯永俊(001967)'];
+  const openingAmOptions = ['李志伟(001509)', '邓港(002235)'];
 
   const accountFilters = extra => [
     input('accountId', '广告账户ID', extra?.accountIdPlaceholder || '输入账户ID'),
@@ -250,6 +263,8 @@
       input('customerId', '客户ID', '输入客户ID'),
       input('merchantId', '商户ID', '输入商户ID'),
       input('customerName', '客户名称', '输入客户名称'),
+      multiselect('bd', '当前BD', openingBdOptions, '选择当前BD'),
+      multiselect('am', '当前AM', openingAmOptions, '选择当前AM'),
       input('url', '投放URL', '输入投放URL，支持模糊搜索'),
       input('pageLink', 'Page', '输入 Page，支持模糊搜索'),
       input('assetIds', 'BM', '输入 BM名称或 ID，支持模糊搜索'),
@@ -267,13 +282,15 @@
       { id: 'export', label: '导出数据', icon: 'download', primary: true, align: 'right' }
     ],
     filterClass: 'cols-5',
-    tableMinWidth: 4650,
+    tableMinWidth: 5090,
     opsWidth: 520,
     columns: [
       { key: 'applyId', label: '申请ID', width: 150, sort: true },
       { key: 'customerId', label: '客户ID', width: 100 },
       { key: 'customerName', label: '客户名称', align: 'left', width: 170 },
       { key: 'merchantId', label: '商户ID', width: 110 },
+      { key: 'bd', label: '当前BD', align: 'left', width: 180, format: person },
+      { key: 'am', label: '当前AM', align: 'left', width: 180, format: person },
       { key: 'mediaChannel', label: '媒体渠道', width: 120 },
       { key: 'applyAt', label: '申请时间', width: 170, sort: true },
       { key: 'status', label: '开户状态', width: 200, format: tag },
@@ -335,6 +352,9 @@
     if (!('issuedBy' in row)) row.issuedBy = '-';
     if (!('issuedAt' in row)) row.issuedAt = '-';
     if (!('bizNote' in row)) row.bizNote = '-';
+    const currentOwner = openingCurrentOwners[row.customerId] || { bd: '-', am: '-' };
+    row.bd = currentOwner.bd;
+    row.am = currentOwner.am;
     // 开户结果账户只存广告账户 ID；多 ID 换行。与历史 accountInfo 长文案脱钩。
     if (row.adAccountId && row.adAccountId !== '-') row.accountInfo = row.adAccountId;
     else if (!('accountInfo' in row) || row.accountInfo == null) row.accountInfo = '-';
@@ -388,8 +408,9 @@
     }
   ];
 
-  const assignPage = (media, rows) => ({
+  const assignPage = (media, rows, pendingAdjustments = []) => ({
     title: '账户分配',
+    pendingAdjustments,
     tabs: [
       {
         id: 'current',
@@ -635,11 +656,15 @@
 
   const fbAssign = [
     { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '1292368695505904', accountName: 'MX-G-12-620', accountStatus: '活跃', currency: 'USD', balance: '520.00', agent: 'Gimc', type: 'Facebook-三不限', boundAt: '2026-07-13 16:27:23', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
-    { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '1446318376445043', accountName: 'IT - TEST -M', accountStatus: '活跃', currency: 'USD', balance: '120.00', agent: 'Gimc', type: 'Facebook-企业户', boundAt: '2026-07-06 10:04:02', operator: '谭英就(tanyingjiu@bestfulfill.com)' }
+    { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '1446318376445043', accountName: 'IT - TEST -M', accountStatus: '活跃', currency: 'USD', balance: '120.00', agent: 'Gimc', type: 'Facebook-企业户', boundAt: '2026-07-06 10:04:02', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
+    { customerId: '102', customerName: 'adstest', bd: owners.bdZhang, am: owners.amLi, merchantId: '1128', accountId: '821285917232112', accountName: 'MX-F-12-2566', accountStatus: '活跃', currency: 'USD', balance: '860.00', agent: 'MeetSocial', type: 'Facebook-三不限', boundAt: '2026-08-07 16:24:55', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
+    { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '1566924120712203', accountName: 'FUND-RETRY-01', accountStatus: '活跃', currency: 'USD', balance: '338.20', agent: 'Gimc', type: 'Facebook-企业户', boundAt: '2026-09-22 09:16:00', operator: '李处理(lichuli@bestfulfill.com)' },
+    { customerId: '102', customerName: 'adstest', bd: owners.bdZhang, am: owners.amLi, merchantId: '1128', accountId: '907805824316408', accountName: 'MX-B-08-729', accountStatus: '活跃', currency: 'USD', balance: '1260.50', agent: 'Madhouse', type: 'Facebook-三不限', boundAt: '2026-08-09 10:10:11', operator: '管理员(admin@bestfulfill.com)' }
   ];
   const ggAssign = [
     { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '7470937076', accountName: 'muxue-88DHD', accountStatus: '停用', currency: 'USD', balance: '92.56', agent: 'Gimc', type: 'Google-海外户', boundAt: '2026-07-21 10:10:50', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
-    { customerId: '2611', customerName: 'test123tyj', bd: owners.bdQian, am: owners.amSun, merchantId: '13171', accountId: '666', accountName: '123', accountStatus: '停用', currency: 'USD', balance: '0.00', agent: 'Wezonet-Manual', type: '-', boundAt: '2026-01-27 16:19:32', operator: '谭英就(tanyingjiu@bestfulfill.com)' }
+    { customerId: '2611', customerName: 'test123tyj', bd: owners.bdQian, am: owners.amSun, merchantId: '13171', accountId: '666', accountName: '123', accountStatus: '停用', currency: 'USD', balance: '0.00', agent: 'Wezonet-Manual', type: '-', boundAt: '2026-01-27 16:19:32', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
+    { customerId: '102', customerName: 'adstest', bd: owners.bdZhang, am: owners.amLi, merchantId: '1128', accountId: '6077344284', accountName: 'muxue-HTX0P', accountStatus: '活跃', currency: 'USD', balance: '495.00', agent: 'Gimc', type: 'Google-海外户', boundAt: '2026-08-09 10:16:22', operator: '管理员(admin@bestfulfill.com)' }
   ];
   const ttAssign = [
     { customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '7325263652313890817', accountName: 'HHJC-TT-11-04', accountStatus: '停用', currency: 'USD', balance: '35.86', agent: 'Madhouse', type: 'Tiktok-企业户', boundAt: '2026-06-26 16:06:19', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
@@ -649,6 +674,27 @@
     { media: 'Snapchat', customerId: '3472', customerName: 'test金额变动', bd: owners.bdWang, am: owners.amZhao, merchantId: '14229', accountId: '343434', accountName: 'cestest', accountStatus: '活跃', currency: 'USD', balance: '-', agent: 'it-test', type: '广告账户类型123', boundAt: '2026-07-29 16:54:21', operator: '谭英就(tanyingjiu@bestfulfill.com)' },
     { media: 'Outbrain', customerId: '102', customerName: 'adstest', bd: owners.bdZhang, am: owners.amLi, merchantId: '1128', accountId: '20260725', accountName: 'Outbrain_test_account', accountStatus: '活跃', currency: 'USD', balance: '-', agent: 'it-test', type: '广告账户类型123', boundAt: '2026-07-25 11:35:12', operator: '欧伟权(ouweiquan@bestfulfill.com)' }
   ];
+  const pendingAdjustments = {
+    fb: [
+      { accountId: '1292368695505904', accountName: 'MX-G-12-620', customerName: 'test金额变动', kind: '减款', orderId: 'AD20260922081200001', status: '待处理' },
+      { accountId: '1292368695505904', accountName: 'MX-G-12-620', customerName: 'test金额变动', kind: '减款', orderId: 'AD20260809084622543210002', status: '进行中' },
+      { accountId: '821285917232112', accountName: 'MX-F-12-2566', customerName: 'adstest', kind: '减款', orderId: 'AD20260922081200002', status: '待终审' },
+      { accountId: '1566924120712203', accountName: 'FUND-RETRY-01', customerName: 'test金额变动', kind: '清零', orderId: 'AD20260922084900015', status: '已审批待入账' },
+      { accountId: '907805824316408', accountName: 'MX-B-08-729', customerName: 'adstest', kind: '清零', orderId: 'AD20261009141800001', status: '进行中' },
+      { accountId: '907805824316408', accountName: 'MX-B-08-729', customerName: 'adstest', kind: '充值', orderId: 'AD20261222110000001', status: '待Fund调卡' }
+    ],
+    gg: [
+      { accountId: '6077344284', accountName: 'muxue-HTX0P', customerName: 'adstest', kind: '减款', orderId: 'AD20260809093311678900001', status: '待处理' },
+      { accountId: '6077344284', accountName: 'muxue-HTX0P', customerName: 'adstest', kind: '清零', orderId: 'AD20260809101622876540001', status: '待媒体后台操作' }
+    ],
+    tt: [
+      { accountId: '7325263652313890817', accountName: 'HHJC-TT-11-04', customerName: 'test金额变动', kind: '减款', orderId: 'AD20260809095530135790001', status: '待处理' },
+      { accountId: '7325263652313890817', accountName: 'HHJC-TT-11-04', customerName: 'test金额变动', kind: '清零', orderId: 'AD20260809102644911110001', status: '待处理' }
+    ],
+    other: [
+      { accountId: '343434', accountName: 'cestest', customerName: 'test金额变动', kind: '清零', orderId: 'AD20260922090000021', status: '待处理' }
+    ]
+  };
 
   const rechargeRows = {
     fb: [
@@ -790,28 +836,28 @@
     'google-account-opening': openingPage,
     'other-account-opening': openingPage,
     'account-opening-rules': openingFeeConfigPage,
-    'fb-account-allocation': assignPage(false, fbAssign),
+    'fb-account-allocation': assignPage(false, fbAssign, pendingAdjustments.fb),
     'fb-recharge-management': orderPage('充值', rechargeRows.fb),
     'fb-deduction-management': orderPage('减款', subtractionRows.fb),
     'fb-clear-management': orderPage('清零', clearRows.fb),
     'fb-service-fee-config': feePage(fees.fb, false, '服务费配置', feeAccountPool.fb),
 
     'google-account-management': accountPage('gg', ggAccounts, { tableMinWidth: 2050 }),
-    'google-account-allocation': assignPage(false, ggAssign),
+    'google-account-allocation': assignPage(false, ggAssign, pendingAdjustments.gg),
     'google-recharge-management': orderPage('充值', rechargeRows.gg),
     'google-deduction-management': orderPage('减款', subtractionRows.gg),
     'google-clear-management': orderPage('清零', clearRows.gg),
     'google-service-fee-config': feePage(fees.gg, false, '账户服务费', feeAccountPool.gg),
 
     'tt-account-management': accountPage('tt', ttAccounts, { spend: false, mediaAgent: true, tableMinWidth: 1900 }),
-    'tt-account-allocation': assignPage(false, ttAssign),
+    'tt-account-allocation': assignPage(false, ttAssign, pendingAdjustments.tt),
     'tt-recharge-management': orderPage('充值', rechargeRows.tt, false, { preTax: false }),
     'tt-deduction-management': orderPage('减款', subtractionRows.tt),
     'tt-clear-management': orderPage('清零', clearRows.tt),
     'tt-service-fee-config': feePage(fees.tt, false, '服务费配置', feeAccountPool.tt),
 
     'other-account-management': accountPage('other', otherAccounts, { media: true, status: false, currency: false, timezone: false, spend: false, age: false, applovinBalance: true, accountIdPlaceholder: '输入广告账户ID', accountNamePlaceholder: '输入广告账户名称', updatedLabel: '更新时间', tableMinWidth: 1780 }),
-    'other-account-allocation': assignPage(true, otherAssign),
+    'other-account-allocation': assignPage(true, otherAssign, pendingAdjustments.other),
     'other-recharge-management': orderPage('充值', rechargeRows.other, true, { preTax: false }),
     'other-clear-management': orderPage('清零', clearRows.other, true, { clearUnknownBalance: true }),
     'other-service-fee-config': feePage(fees.other, true, '账户服务费', feeAccountPool.other)

@@ -100,13 +100,14 @@
               <div class="feishu-row"><span>客户</span><b>${esc(item.customerName)}</b></div>
               <div class="feishu-row"><span>商户ID</span><b>${esc(item.merchantId)}</b></div>
               <div class="feishu-row"><span>单号</span><b>${esc(item.orderId)}</b></div>
+              <div class="feishu-row"><span>申请人</span><b>${esc(item.applicant || '-')}</b></div>
               <div class="feishu-row"><span>说明</span><b>${esc(item.note)}</b></div>
               <p class="feishu-alert">客户已不能再发起广告账户充值。请尽快处理广告账户余额。</p>
             </div>
           </article>
         </div>
       </div>
-    `).join('') : '<div class="feishu-empty">还没有飞书通知。客户端提交全额退款后，这里会显示群消息。</div>';
+    `).join('') : '<div class="feishu-empty">还没有飞书通知。客户端或客户管理提交全额退款后，这里会显示群消息。</div>';
     const mask = document.createElement('div');
     mask.id = 'feishuNoticeMask';
     mask.innerHTML = `
@@ -347,7 +348,7 @@
             </div>
           </div>
           <div class="admin-card__body">
-            <p class="muted">客户端演示客户是 adstest / 商户 1128。客户从余额管理提交后会出现在本列表，并生成飞书通知。</p>
+            <p class="muted">客户端演示客户是 adstest / 商户 1128。客户从余额管理提交，或运营在客户管理发起后，会出现在本列表，并生成飞书通知。</p>
             <div class="table-scroll refund-list"><table class="admin-table">
               <thead><tr>
                 <th>退款单号</th><th>客户ID</th><th>商户ID</th><th>客户名称</th><th>状态</th>

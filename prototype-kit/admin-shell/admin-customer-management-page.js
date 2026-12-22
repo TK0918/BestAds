@@ -24,7 +24,7 @@ if (customerPageRoot) {
                 <button type="button" class="admin-button admin-button--primary" onclick="openModal('add')"><i class="fas fa-plus mr-2"></i>添加客户</button>
                 <button type="button" class="admin-button admin-button--primary admin-button--permission" onclick="openDefaultPermissionModal()"><i class="fas fa-shield-alt mr-2"></i>客户默认权限</button>
                 <button id="batchEditButton" type="button" class="admin-button" onclick="openBatchEditModal()" disabled><i class="fas fa-pen mr-2"></i>批量修改</button>
-                <button id="batchPermissionButton" type="button" class="admin-button" onclick="openBatchPermissionModal()" disabled><i class="fas fa-power-off mr-2"></i>批量功能开关</button>
+                <button id="batchPermissionButton" type="button" class="admin-button" onclick="openBatchPermissionModal()"><i class="fas fa-power-off mr-2"></i>批量功能开关</button>
               </div>
               <div class="admin-command-group">
                 <button type="button" class="admin-button" onclick="openCustomizeFields()"><i class="fas fa-list mr-2"></i>自定义字段</button>
@@ -483,11 +483,12 @@ if (customerPageRoot) {
       <div class="bg-white rounded-lg shadow-xl w-full animate-fadeIn batch-modal-dialog">
         <div class="batch-modal-header">
           <div class="flex items-center justify-between">
-            <h3 class="text-lg font-medium text-gray-900">批量功能开关（已选 <span id="batchPermissionSelectedCount">0</span> 个客户）</h3>
+            <h3 class="text-lg font-medium text-gray-900">批量功能开关</h3>
             <button type="button" onclick="closeModal('batchPermissionModal')" class="text-gray-400 hover:text-gray-600" aria-label="关闭">
               <i class="fas fa-times"></i>
             </button>
           </div>
+          <p id="batchPermissionScopeText" class="batch-modal-helper">将调整 <span id="batchPermissionSelectedCount">0</span> 个客户</p>
         </div>
         <form class="batch-modal-form" onsubmit="handleBatchPermissionsSubmit(event)">
           <div class="batch-permission-section">
@@ -506,6 +507,29 @@ if (customerPageRoot) {
             <button type="submit" class="admin-button admin-button--primary">确 定</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 批量功能开关：未勾选时调整全部存量客户的二次确认 -->
+  <div id="confirmBatchPermissionModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 modal-backdrop hidden z-[60]">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="bg-white rounded-lg shadow-xl max-w-md w-full animate-fadeIn">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900">确认调整全部客户</h3>
+            <button type="button" onclick="closeModal('confirmBatchPermissionModal')" class="text-gray-400 hover:text-gray-600" aria-label="关闭">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+        <div class="px-6 py-4">
+          <p class="text-sm text-gray-600" id="confirmBatchPermissionText">当前未勾选客户，将调整存量全部客户的客户端权限。</p>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
+          <button type="button" onclick="closeModal('confirmBatchPermissionModal')" class="admin-button">取消</button>
+          <button type="button" onclick="confirmBatchPermissionAll()" class="admin-button admin-button--primary">确认保存</button>
+        </div>
       </div>
     </div>
   </div>
@@ -645,6 +669,43 @@ if (customerPageRoot) {
     </div>
   </div>
 
+  <!-- 运营端发起全额退款 -->
+  <div id="fullRefundModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 modal-backdrop hidden z-50">
+    <div class="flex items-center justify-center min-h-screen px-4">
+      <div class="bg-white rounded-lg shadow-xl w-full animate-fadeIn full-refund-dialog">
+        <div class="px-6 py-4 border-b border-gray-200">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-medium text-gray-900">全额退款</h3>
+            <button type="button" onclick="closeModal('fullRefundModal')" class="text-gray-400 hover:text-gray-600" aria-label="关闭"><i class="fas fa-times"></i></button>
+          </div>
+        </div>
+        <form class="px-6 py-5" onsubmit="submitCustomerFullRefund(event)">
+          <div class="full-refund-meta">
+            <div><span>客户ID</span><strong id="fullRefundCustomerId">-</strong></div>
+            <div><span>客户名称</span><strong id="fullRefundCustomerName">-</strong></div>
+            <div><span>商户ID</span><strong id="fullRefundMerchantId">-</strong></div>
+            <div><span>申请人</span><strong id="fullRefundApplicant">-</strong></div>
+            <div><span>参考可退金额</span><strong id="fullRefundAmount">-</strong></div>
+            <div><span>币种</span><strong id="fullRefundCurrency">-</strong></div>
+          </div>
+          <p class="full-refund-tip">参考可退金额按当前钱包真实金额计算，不含信用额度。该数字不是冻结金额。</p>
+          <ul class="full-refund-impact">
+            <li>这是全额退出。提交后客户不能再给广告账户充值，自动充值也会停。</li>
+            <li>广告账户里还没回到钱包的钱，由业务收回后再退。</li>
+            <li>提交后立即锁定该客户的客户端资金动作，客户不能自行撤回。</li>
+          </ul>
+          <label class="block text-sm font-medium text-gray-700 mb-2" for="fullRefundNote">退款说明</label>
+          <textarea id="fullRefundNote" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md" placeholder="请填写退款原因，以及收款户名、账号、开户行。可不填。"></textarea>
+          <p class="full-refund-tip">提交后成为申请人备注，不可再改。</p>
+          <div class="full-refund-actions">
+            <button type="button" onclick="closeModal('fullRefundModal')" class="admin-button">取 消</button>
+            <button type="submit" class="admin-button admin-button--primary">确认提交</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
 `);
 }
 
@@ -668,7 +729,7 @@ if (customerPageRoot) {
       { key: 'frozenAmount', label: '冻结金额', width: '100px', align: 'right', sortable: true },
       { key: 'registerTime', label: '注册时间', width: '150px' },
       { key: 'lastLoginTime', label: '最近登录', width: '150px' },
-      { key: 'actions', label: '操作', width: '420px' }
+      { key: 'actions', label: '操作', width: '500px' }
     ];
 
     // 默认显示真实运营端客户列表的 19 个业务列，选择列由表格渲染器固定追加
@@ -770,7 +831,7 @@ if (customerPageRoot) {
     let customerData = [
       { ...mockCustomerDefaults, customerId: '5106', merchantId: '19876', customerName: 'Demo Shop', customerLevel: 'B', bd: '谭英就', am: '李志伟', defaultCurrency: 'USD', currentBalance: 120, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 120, realAmount: 120, frozenAmount: 0, registerTime: '2026-11-18 09:20:11', lastLoginTime: '2026-11-18 09:18:02' },
       { ...mockCustomerDefaults, customerId: '4901', merchantId: '19901', customerName: '新客首次开户', customerLevel: 'B', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 800, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 800, realAmount: 800, frozenAmount: 0, registerTime: '2026-08-22 09:08:16', lastLoginTime: '-' },
-      { ...mockCustomerDefaults, customerId: '4801', merchantId: '18888', customerName: '内部免开户费', customerLevel: 'A', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 2600, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 2600, realAmount: 2600, frozenAmount: 0, registerTime: '2026-08-20 10:12:08', lastLoginTime: '-' },
+      { ...mockCustomerDefaults, customerId: '4801', merchantId: '18888', customerName: '内部免开户费', customerLevel: 'A', bd: '', am: '', customerStatus: 'disabled', defaultCurrency: 'USD', currentBalance: 2600, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 2600, realAmount: 2600, frozenAmount: 0, registerTime: '2026-08-20 10:12:08', lastLoginTime: '-' },
       { ...mockCustomerDefaults, customerId: '2688', merchantId: '11894', customerName: '测试用户_1777106273', customerLevel: 'B', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 3260, usedCredit: 820, creditLimit: 2000, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 2980, realAmount: 2800, frozenAmount: 0, registerTime: '2026-08-12 10:20:11', lastLoginTime: '2026-08-12 11:08:42' },
       { ...mockCustomerDefaults, customerId: '102', merchantId: '1128', customerName: 'adstest', customerLevel: 'A', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 860, usedCredit: 0, creditLimit: 0, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 640, realAmount: 640, frozenAmount: 0, registerTime: '2026-07-01 09:12:00', lastLoginTime: '2026-08-14 10:05:44' },
       { ...mockCustomerDefaults, customerId: '3472', merchantId: '14229', customerName: 'test金额变动', customerLevel: 'B', bd: '', am: '', defaultCurrency: 'USD', currentBalance: 12480, usedCredit: 1320, creditLimit: 5000, prepaidLimit: 0, remainingPrepaidAmount: 0, availableBalance: 11200, realAmount: 10800, frozenAmount: 0, registerTime: '2026-07-18 14:20:00', lastLoginTime: '2026-08-14 09:20:11' },
@@ -953,6 +1014,7 @@ if (customerPageRoot) {
                   <button type="button" onclick="managePermissions('${customer.customerId}')">权限管理</button>
                   <a href="customer-sub-account-management.html?merchantId=${customer.merchantId}">子账号管理</a>
                   <button type="button" onclick="resetPassword('${customer.customerId}')">重置密码</button>
+                  ${fullRefundAction(customer)}
                   ${apiActionButtons(customer)}
                 </div>
               `;
@@ -1227,10 +1289,10 @@ if (customerPageRoot) {
 
     function syncBatchActionButtons() {
       const hasSelection = selectedCustomerIds.size > 0;
-      ['batchEditButton', 'batchPermissionButton'].forEach(id => {
-        const button = document.getElementById(id);
-        if (button) button.disabled = !hasSelection;
-      });
+      const editButton = document.getElementById('batchEditButton');
+      if (editButton) editButton.disabled = !hasSelection;
+      const permissionButton = document.getElementById('batchPermissionButton');
+      if (permissionButton) permissionButton.disabled = false;
     }
 
     function initBatchFieldSelect() {
@@ -1333,6 +1395,50 @@ if (customerPageRoot) {
 
     function closeModal(modalId) {
       document.getElementById(modalId).classList.add('hidden');
+      if (modalId === 'batchPermissionModal') pendingBatchPermission = null;
+    }
+
+    let fullRefundCustomerId = '';
+
+    function fullRefundAction(customer) {
+      const gate = window.BESTADS_FULL_REFUND?.canAdminSubmit?.(customer.merchantId);
+      if (!gate?.ok) return '';
+      return `<button type="button" onclick="openCustomerFullRefund('${customer.customerId}')">全额退款</button>`;
+    }
+
+    function openCustomerFullRefund(customerId) {
+      const customer = customerData.find(item => item.customerId === customerId);
+      const api = window.BESTADS_FULL_REFUND;
+      if (!customer || !api) return;
+      const gate = api.canAdminSubmit(customer.merchantId);
+      if (!gate.ok) {
+        showNotification(gate.message, 'error');
+        return;
+      }
+      fullRefundCustomerId = customerId;
+      document.getElementById('fullRefundCustomerId').textContent = customer.customerId || '-';
+      document.getElementById('fullRefundCustomerName').textContent = customer.customerName || '-';
+      document.getElementById('fullRefundMerchantId').textContent = customer.merchantId || '-';
+      document.getElementById('fullRefundApplicant').textContent = api.OPS_APPLICANT || '-';
+      document.getElementById('fullRefundAmount').textContent = Number(customer.realAmount || 0).toFixed(2);
+      document.getElementById('fullRefundCurrency').textContent = customer.defaultCurrency || '-';
+      document.getElementById('fullRefundNote').value = '';
+      document.getElementById('fullRefundModal').classList.remove('hidden');
+    }
+
+    function submitCustomerFullRefund(event) {
+      event.preventDefault();
+      const customer = customerData.find(item => item.customerId === fullRefundCustomerId);
+      const api = window.BESTADS_FULL_REFUND;
+      if (!customer || !api) return;
+      const result = api.submitAdmin(customer, document.getElementById('fullRefundNote').value);
+      if (!result.ok) {
+        showNotification(result.message || '提交失败', 'error');
+        return;
+      }
+      closeModal('fullRefundModal');
+      renderTable();
+      showNotification('已提交全额退款，已飞书通知业务', 'success');
     }
 
     // 点击模态框外部关闭
@@ -1824,15 +1930,35 @@ if (customerPageRoot) {
       `).join('');
     }
 
-    function openBatchPermissionModal() {
-      if (selectedCustomerIds.size === 0) {
-        showNotification('请先勾选要批量调整的客户', 'warning');
-        return;
+    const STOCK_CUSTOMER_COUNT = 481;
+    let pendingBatchPermission = null;
+
+    function batchPermissionTarget() {
+      if (selectedCustomerIds.size > 0) {
+        return { scope: 'selected', count: selectedCustomerIds.size };
       }
-      document.getElementById('batchPermissionSelectedCount').textContent = selectedCustomerIds.size;
+      return { scope: 'all', count: STOCK_CUSTOMER_COUNT };
+    }
+
+    function openBatchPermissionModal() {
+      const target = batchPermissionTarget();
+      const scopeText = document.getElementById('batchPermissionScopeText');
+      if (scopeText) {
+        scopeText.innerHTML = target.scope === 'all'
+          ? `未勾选客户，将调整存量全部 <span id="batchPermissionSelectedCount">${target.count}</span> 个客户。当前筛选不影响这个范围。`
+          : `将调整 <span id="batchPermissionSelectedCount">${target.count}</span> 个客户`;
+      }
       document.getElementById('batchPermissionTreeContainer').innerHTML = buildBatchPermissionTreeHtml();
       document.querySelectorAll('input[name="batchAction"]').forEach(input => { input.checked = false; });
       document.getElementById('batchPermissionModal').classList.remove('hidden');
+    }
+
+    function applyBatchPermission(action, count) {
+      const actionDesc = action === 'enable' ? '开启' : '关闭';
+      showNotification(`批量功能${actionDesc}已应用！影响 ${count} 位客户`, 'success');
+      closeModal('confirmBatchPermissionModal');
+      closeModal('batchPermissionModal');
+      pendingBatchPermission = null;
     }
 
     function handleBatchPermissionsSubmit(event) {
@@ -1848,9 +1974,20 @@ if (customerPageRoot) {
         showNotification('请至少选择一个功能项！', 'warning');
         return;
       }
-      const actionDesc = action === 'enable' ? '开启' : '关闭';
-      showNotification(`批量功能${actionDesc}已应用！影响 ${selectedCustomerIds.size} 位客户`, 'success');
-      closeModal('batchPermissionModal');
+      const target = batchPermissionTarget();
+      if (target.scope === 'all') {
+        pendingBatchPermission = { action, count: target.count };
+        const actionDesc = action === 'enable' ? '开启' : '关闭';
+        document.getElementById('confirmBatchPermissionText').textContent = `当前未勾选客户，将${actionDesc}存量全部 ${target.count} 个客户的选定功能。当前筛选不影响这个范围。`;
+        document.getElementById('confirmBatchPermissionModal').classList.remove('hidden');
+        return;
+      }
+      applyBatchPermission(action, target.count);
+    }
+
+    function confirmBatchPermissionAll() {
+      if (!pendingBatchPermission) return;
+      applyBatchPermission(pendingBatchPermission.action, pendingBatchPermission.count);
     }
 
     const API_PERMISSIONS = ['查账户列表', '查账户信息', '发起充值', '发起清零', '发起减款', '查单据结果', '查消耗'];

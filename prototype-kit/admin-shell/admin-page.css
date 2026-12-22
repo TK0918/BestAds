@@ -248,6 +248,8 @@ body.figma-ops-page .dimension-card .dimension-option { flex: 0 0 auto; height: 
 .modal { width: min(900px, 90vw); max-height: 88vh; overflow: auto; border: 1px solid var(--admin-border); border-radius: 6px; background: var(--admin-surface); box-shadow: 0 16px 40px rgba(0, 0, 0, .2); }
 .modal.modal-sm { width: min(416px, 90vw); }
 .modal.modal-lg { width: min(980px, 90vw); }
+.modal.modal-batch-release { display: flex; flex-direction: column; overflow: hidden; }
+.modal.modal-batch-release .modal__body { overflow: auto; min-height: 0; }
 .modal.modal-md { width: min(680px, 90vw); }
 .modal.modal-recharge { width: min(1080px, calc(100vw - 48px)); }
 .modal.modal-transfer-history { width: min(880px, calc(100vw - 48px)); }

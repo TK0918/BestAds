@@ -73,7 +73,7 @@
     .admin-amount--positive { color: #67c23a !important; }
     .admin-amount--negative { color: #f56c6c !important; }
     .admin-check-col { width: 50px; min-width: 50px; text-align: center !important; }
-    .admin-operation-col { position: sticky; right: 0; z-index: 2; width: 420px; min-width: 420px; background: #fff; box-shadow: -7px 0 12px rgba(15, 23, 42, .07); text-align: center !important; white-space: normal !important; }
+    .admin-operation-col { position: sticky; right: 0; z-index: 2; width: 500px; min-width: 500px; background: #fff; box-shadow: -7px 0 12px rgba(15, 23, 42, .07); text-align: center !important; white-space: normal !important; }
     .admin-grid-table th.admin-operation-col { background: #f4f4f5; }
     .admin-grid-table tbody tr:hover td.admin-operation-col { background: #f8fbff; }
     .admin-operation-col > div { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px 14px; }
@@ -162,8 +162,12 @@
     /* 主题切换按钮 */
 
     /* 批量操作弹窗：对齐真实运营端 Vben/Ant Design 弹窗结构 */
-    #batchEditModal, #batchPermissionModal { background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
+    #batchEditModal, #batchPermissionModal, #confirmBatchPermissionModal { background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
     #batchEditModal .batch-modal-dialog, #batchPermissionModal .batch-modal-dialog { border-radius: 4px; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+    #confirmBatchPermissionModal { z-index: 60; }
+    #confirmBatchPermissionModal > div > div { border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+    #confirmBatchPermissionModal h3 { font-size: 16px; font-weight: 600; }
+    #confirmBatchPermissionModal .border-b { border-color: var(--admin-border); }
     #batchEditModal .batch-modal-dialog { max-width: 680px; }
     #batchPermissionModal .batch-modal-dialog { max-width: 900px; }
     .batch-modal-form { padding: 22px 26px 0; }
@@ -209,3 +213,12 @@
     body.theme-dark .batch-modal-helper, body.theme-dark .batch-action-options label { color: #b7b9bf; }
     body.theme-dark .default-permission-tree, body.theme-dark .batch-permission-tree { background: #24262b; }
     body.theme-dark .reset-password-result, body.theme-dark .reset-password-copy { color: #d1d3d7; }
+    .full-refund-dialog { max-width: 640px; }
+    .full-refund-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-bottom: 12px; }
+    .full-refund-meta span { display: block; color: var(--admin-muted); font-size: 12px; }
+    .full-refund-meta strong { color: var(--admin-text); font-size: 13px; font-weight: 600; }
+    .full-refund-tip { margin: 0 0 10px; color: var(--admin-muted); font-size: 12px; line-height: 1.5; }
+    .full-refund-impact { margin: 0 0 14px; padding-left: 18px; color: var(--admin-text); font-size: 13px; line-height: 1.6; }
+    .full-refund-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+    body.theme-dark .full-refund-dialog { background: #1f2024 !important; color: var(--admin-text); }
+    body.theme-dark #fullRefundNote { border-color: #45484f; background: #24262b; color: #e4e6ea; }

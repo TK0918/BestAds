@@ -8,6 +8,7 @@
   const KEY = 'bestads-full-refund-v1';
   const PERM_KEY = 'bestads-full-refund-permission-v1';
   const CLIENT_MERCHANT_ID = '1128';
+  const OPS_APPLICANT = '管理员(admin@bestfulfill.com)';
   const WEB_BUTTON = 'button:asset-management_balance-management:full-refund';
   const H5_BUTTON = 'button:h5_balance-management:full-refund';
   const OPEN_STATUS = ['处理中', '待财务核对'];
@@ -367,6 +368,12 @@
     return merchantOrders(merchantId).find(order => order.status === '已退款') || null;
   }
 
+  function canAdminSubmit(merchantId) {
+    if (openOrder(merchantId)) return { ok: false, message: '该客户已有未结束的全额退款单' };
+    if (latestRefunded(merchantId)) return { ok: false, message: '该客户已完成全额退款，不能再次申请' };
+    return { ok: true };
+  }
+
   function clientOrder() {
     return openOrder(CLIENT_MERCHANT_ID) || latestRefunded(CLIENT_MERCHANT_ID);
   }
@@ -489,7 +496,8 @@
       customerName: order.customerName,
       bd: order.bd,
       am: order.am,
-      note: order.note || '客户未填写退款说明',
+      applicant: order.applicant || '',
+      note: order.note || (order.applicantSource === 'admin' ? '未填写退款说明' : '客户未填写退款说明'),
       at: order.submittedAt,
       read: false
     });
@@ -514,6 +522,7 @@
       note: remark,
       submittedAt,
       applicant: 'adstest',
+      applicantSource: 'client',
       appliedAt: submittedAt,
       applicantRemark: remark,
       businessBy: '',
@@ -542,6 +551,55 @@
     return { ok: true, order };
   }
 
+  function submitAdmin(customer, note) {
+    const merchantId = String(customer?.merchantId || '');
+    const gate = canAdminSubmit(merchantId);
+    if (!gate.ok) return gate;
+    const state = read();
+    const submittedAt = nowText();
+    const remark = String(note || '').trim();
+    const isClientDemo = merchantId === CLIENT_MERCHANT_ID;
+    const order = {
+      id: `RF${Date.now()}`,
+      customerId: String(customer.customerId || ''),
+      merchantId,
+      customerName: customer.customerName || customer.merchantName || '',
+      bd: customer.bd || (isClientDemo ? '谭英就' : ''),
+      am: customer.am || (isClientDemo ? '李志伟' : ''),
+      status: '处理中',
+      note: remark,
+      submittedAt,
+      applicant: OPS_APPLICANT,
+      applicantSource: 'admin',
+      appliedAt: submittedAt,
+      applicantRemark: remark,
+      businessBy: '',
+      businessAt: '',
+      businessRemark: '',
+      financeBy: '',
+      financeAt: '',
+      financeRemark: '',
+      walletReal: roundMoney(customer.realAmount),
+      currency: customer.defaultCurrency || 'USD',
+      confirmedAmount: null,
+      accounts: isClientDemo ? [
+        { media: 'Facebook', accountId: '821285917232112', name: 'MX-F-12-2566', accountStatus: '正常', balance: 120, recentSpend: 0, hasApi: true, cardBound: false },
+        { media: 'Google', accountId: '6077344284', name: 'muxue-HTX0P', accountStatus: '停用', balance: 80, recentSpend: 15.2, hasApi: true, cardBound: false }
+      ] : [],
+      clears: isClientDemo ? [
+        { id: 'AD202611210001', type: '清零', accountId: '821285917232112', amount: 120, status: '待人工处理', note: '蓝标两金额不一致，待人工处理入账金额' }
+      ] : [],
+      inbounds: [],
+      openings: [],
+      debits: [],
+      cancelReason: ''
+    };
+    state.orders.unshift(order);
+    pushNotice(state, order);
+    write(state);
+    return { ok: true, order };
+  }
+
   function resetDemo() {
     localStorage.removeItem(KEY);
     write(seedState());
@@ -549,6 +607,7 @@
 
   window.BESTADS_FULL_REFUND = {
     CLIENT_MERCHANT_ID,
+    OPS_APPLICANT,
     WEB_BUTTON,
     H5_BUTTON,
     nowText,
@@ -556,6 +615,8 @@
     orders,
     find,
     openOrder,
+    latestRefunded,
+    canAdminSubmit,
     clientOrder,
     clientLocked,
     markFor,
@@ -590,6 +651,7 @@
       write(state);
     },
     submitClient,
+    submitAdmin,
     update,
     resetDemo,
     completeInbound(id, inboundId) {

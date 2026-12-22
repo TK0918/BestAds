@@ -1,6 +1,18 @@
 #### 2026-12-22 - V 2.59 原型与 PRD 推送 Git
 
-提交 `955568c` 并推送 `main`：含客户对账日报指标归类原型、`PRD/V 2.59 对账日报自定义指标.md` 0.1、`SHELL_VERSION`=`20261222-recon-formula`。公网原型：https://tk0918.github.io/BestAds/admin-system/reports/customer-reconciliation-daily-report.html 。随后把本地 PRD 与飞书 Wiki 的公网原型从空补成该地址；飞书保留灰色删除线与紫色新内容。
+提交 `955568c`、`177006e` 并推送 `main`：含客户对账日报指标归类原型、`PRD/V 2.59 对账日报自定义指标.md` 0.1、`SHELL_VERSION`=`20261222-recon-formula`。公网原型：https://tk0918.github.io/BestAds/admin-system/reports/customer-reconciliation-daily-report.html 。本地 PRD 与飞书 Wiki 已补上该地址；飞书保留灰色删除线与紫色新内容。
+
+#### 2026-12-22 - 准备推送 V 2.59.1 原型与 PRD
+
+运营端公共资源 `SHELL_VERSION` 升至 `20261222-v2591-scattered`，并同步运营端 HTML 缓存版本。客户端余额管理和 H5 钱包的 `full-refund-store.js` 缓存版本同步更新。本次准备提交六项零散需求原型、Excel 样例和本地 PRD。公网原型地址等第一次推送后再补。
+
+#### 2026-12-22 - 生成本地 PRD 并同步飞书 V 2.59.1 零散需求
+
+按已确认的六项零散需求写本地 PRD `PRD/V 2.59.1 零散需求.md`（文档版本 0.1），并同步到飞书 Wiki `https://bestfulfill.feishu.cn/wiki/JZN4wmL9oiw1a4kW9WScpAqIn4V`。飞书侧用开头结论 callout、灰底表头、章节分隔线和六张业务流程图画板。公网原型因尚未推送到 Git，文首和各页页面信息填空。Google-OurCard 余额本期不改原型，只写口径。未提交 Git。
+
+#### 2026-12-22 - 本周税费释放 55 户
+
+飞书「1222导出预收池情况」（`x8HZjj`，revision 904）O=每周释放共 62 户（较上周新增 `12185`、`20973`）；其中 R>0 共 55 户（全 USD，跳过 R=0 的 7 户）。按前端 `precision: 2` 限制逐行四舍五入到分执行，全部 SUCCESS（55/55，SKIP 0，ERROR 0），真实释放合计 `116717.20` USD（表内精确求和 `116717.208`）。无未释放行，无需标黄。清单：`scripts/batch_release_batch7_weekly_55.csv`；报告：`scripts/batch_release_location_fee_report_batch7_20261222.csv`。
 
 #### 2026-12-22 - 客户对账日报原型对齐现网列并准备推送
 

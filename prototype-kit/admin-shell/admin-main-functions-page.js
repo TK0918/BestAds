@@ -164,6 +164,8 @@
             { key: 'currency', label: '币种', type: 'select', options: ['USD', 'EUR', 'GBP'] }
           ],
           actions: [
+            { id: 'batch-release', label: '批量释放', icon: 'file-excel', primary: true },
+            { id: 'download-template', label: '下载模板', icon: 'download' },
             { id: 'feishu-notice', label: '飞书通知示意', icon: 'bell' },
             { id: 'export', label: '导出数据', icon: 'download', align: 'right' }
           ],
@@ -190,7 +192,15 @@
             { merchantId: '1128', customerName: 'adstest', currency: 'USD', estimatedTax: '150.00', poolBalance: '-120.00', difference: '-270.00', compareStatus: '不足', balanceTax: '-', releasable: '0.00', totalReceipt: '60.00', totalTaxDeduct: '180.00', availableBalance: '640.00', bd: '谭英就', am: '李志伟', ops: ['查看明细', '预收补入'] },
             { merchantId: '14566', customerName: 'Alpine EU', currency: 'USD', estimatedTax: '920.00', poolBalance: '890.00', difference: '-30.00', compareStatus: '临界', balanceTax: '50.00', releasable: '0.00', totalReceipt: '1890.00', totalTaxDeduct: '1000.00', availableBalance: '4200.00', bd: '吴文锐', am: '邓港', ops: ['查看明细', '预收补入'] },
             { merchantId: '18802', customerName: '昨日已补', currency: 'USD', estimatedTax: '400.00', poolBalance: '400.00', difference: '0.00', compareStatus: '充足', balanceTax: '0.00', releasable: '0.00', totalReceipt: '2200.00', totalTaxDeduct: '1800.00', availableBalance: '1100.00', bd: '谭英就', am: '李志伟', ops: ['查看明细'] },
-            { merchantId: '14229', customerName: 'test金额变动', currency: 'USD', estimatedTax: '60.00', poolBalance: '96.85', difference: '36.85', compareStatus: '充足', balanceTax: '13.83', releasable: '23.02', totalReceipt: '180.85', totalTaxDeduct: '84.00', availableBalance: '11200.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] }
+            { merchantId: '14229', customerName: 'test金额变动', currency: 'USD', estimatedTax: '60.00', poolBalance: '96.85', difference: '36.85', compareStatus: '充足', balanceTax: '13.83', releasable: '23.02', totalReceipt: '180.85', totalTaxDeduct: '84.00', availableBalance: '11200.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] },
+            { merchantId: '15001', customerName: '每周释放A', currency: 'USD', estimatedTax: '80.00', poolBalance: '200.00', difference: '120.00', compareStatus: '充足', balanceTax: '20.00', releasable: '100.00', totalReceipt: '500.00', totalTaxDeduct: '300.00', availableBalance: '800.00', bd: '谭英就', am: '李志伟', ops: ['查看明细', '释放'] },
+            { merchantId: '15002', customerName: '每周释放B', currency: 'USD', estimatedTax: '40.00', poolBalance: '120.00', difference: '80.00', compareStatus: '充足', balanceTax: '40.00', releasable: '40.00', totalReceipt: '360.00', totalTaxDeduct: '240.00', availableBalance: '520.00', bd: '吴文锐', am: '邓港', ops: ['查看明细', '释放'] },
+            { merchantId: '13664', customerName: 'eur币种介绍人', currency: 'EUR', estimatedTax: '10.00', poolBalance: '40.00', difference: '30.00', compareStatus: '充足', balanceTax: '11.50', releasable: '18.50', totalReceipt: '90.00', totalTaxDeduct: '50.00', availableBalance: '210.00', bd: '谭英就', am: '李志伟', ops: ['查看明细', '释放'] },
+            { merchantId: '15004', customerName: '可释放较少', currency: 'USD', estimatedTax: '20.00', poolBalance: '30.00', difference: '10.00', compareStatus: '充足', balanceTax: '5.00', releasable: '5.00', totalReceipt: '80.00', totalTaxDeduct: '50.00', availableBalance: '160.00', bd: '谭英就', am: '李志伟', ops: ['查看明细', '释放'] },
+            { merchantId: '15003', customerName: '金额格式样例', currency: 'USD', estimatedTax: '8.00', poolBalance: '40.00', difference: '32.00', compareStatus: '充足', balanceTax: '12.00', releasable: '20.00', totalReceipt: '70.00', totalTaxDeduct: '30.00', availableBalance: '90.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] },
+            { merchantId: '15005', customerName: '金额为零样例', currency: 'USD', estimatedTax: '8.00', poolBalance: '40.00', difference: '32.00', compareStatus: '充足', balanceTax: '12.00', releasable: '20.00', totalReceipt: '70.00', totalTaxDeduct: '30.00', availableBalance: '90.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] },
+            { merchantId: '15006', customerName: '金额为负样例', currency: 'USD', estimatedTax: '8.00', poolBalance: '40.00', difference: '32.00', compareStatus: '充足', balanceTax: '12.00', releasable: '20.00', totalReceipt: '70.00', totalTaxDeduct: '30.00', availableBalance: '90.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] },
+            { merchantId: '15007', customerName: '小数超两位样例', currency: 'USD', estimatedTax: '8.00', poolBalance: '40.00', difference: '32.00', compareStatus: '充足', balanceTax: '12.00', releasable: '20.00', totalReceipt: '70.00', totalTaxDeduct: '30.00', availableBalance: '90.00', bd: '欧伟权', am: '管理员', ops: ['查看明细', '释放'] }
           ]
         },
         {
