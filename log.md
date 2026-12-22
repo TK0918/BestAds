@@ -1,3 +1,11 @@
+#### 2026-12-22 - V 2.59.1 补公网原型地址
+
+第一次推送后，GitHub Pages 已能打开本期原型。本地 PRD `PRD/V 2.59.1 零散需求.md` 升至 0.2，文首和各页页面信息补上 `https://tk0918.github.io/BestAds/...`。Google-OurCard 仍注明本期原型无改动，并列出对照页。飞书 Wiki 同步补地址，旧内容灰色删除线，新内容紫色。
+
+#### 2026-12-22 - V 2.59.1 原型与 PRD 首次推送 Git
+
+提交 `5aca9b6` 并推送 `main`：含六项零散需求原型、Excel 样例、本地 PRD 0.1，以及 `SHELL_VERSION`=`20261222-v2591-scattered`。公网原型地址等 Pages 生效后再补。
+
 #### 2026-12-22 - V 2.59 原型与 PRD 推送 Git
 
 提交 `955568c`、`177006e` 并推送 `main`：含客户对账日报指标归类原型、`PRD/V 2.59 对账日报自定义指标.md` 0.1、`SHELL_VERSION`=`20261222-recon-formula`。公网原型：https://tk0918.github.io/BestAds/admin-system/reports/customer-reconciliation-daily-report.html 。本地 PRD 与飞书 Wiki 已补上该地址；飞书保留灰色删除线与紫色新内容。
