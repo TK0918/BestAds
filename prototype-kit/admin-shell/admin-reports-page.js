@@ -46,7 +46,7 @@
       if (long.has(label)) { col.align = 'left'; col.width = Math.max(col.width, 260); col.format = text; }
       if (personCols.has(label)) { col.align = 'left'; col.width = Math.max(col.width, 220); col.format = person; }
       if (status.has(label)) col.format = tag;
-      if (/金额|消耗|余额|收款|充值|费用|利润|支出|净值|预算|展示|点击|转化|CTR|CVR|CPC|CPM|CPA|ROAS|环比|变化|占比|数量|账户数|关联卡数/.test(label)) { col.num = true; col.sort = true; col.format = col.format || money; }
+      if (/金额|消耗|余额|收款|充值|费用|利润|支出|净值|预算|展示|点击|转化|CTR|CVR|CPC|CPM|CPA|ROAS|环比|变化|占比|数量|账户数|关联卡数|入账|税费/.test(label)) { col.num = true; col.sort = true; col.format = col.format || money; }
       if (/日期|时间|ID/.test(label)) col.sort = true;
       return col;
     });
@@ -226,12 +226,12 @@
             { key: 'statDate', label: '统计日期', type: 'date', value: '2026-08-08' }
           ],
           actions: [exportAction],
-          tableMinWidth: 3040,
+          tableMinWidth: 3680,
           hideOperation: true,
-          columns: columns(['统计日期', '商户ID', '客户名称', '客户状态', '币种', '期初收款', '期初充值', '期初消耗', '期初其他费用', '收款总额', '充值总额', '其他费用总额', '我司总服务费', '代理总服务费', '消耗总额', '本月收款', '本月充值', '本月其他费用', '我司本月服务费', '代理本月服务费', '本月消耗', '累计未充值余额', '累计消耗余额'], { left: ['客户名称'], status: ['客户状态'] }),
+          columns: columns(['统计日期', '商户ID', '客户名称', '客户状态', '期初收款(USD)', '期初充值(USD)', '期初消耗(USD)', '期初其他费用(USD)', '收款总额(USD)', '充值总额(USD)', '其他费用总额(USD)', '我司总服务费(USD)', '代理总服务费(USD)', '消耗总额(USD)', '预收池总入账(USD)', '已扣税费总额(USD)', '本月收款(USD)', '本月充值(USD)', '本月其他费用(USD)', '我司本月服务费(USD)', '代理本月服务费(USD)', '本月消耗(USD)', '本月预收池入账(USD)', '本月已扣税费(USD)', '累计未充值余额(USD)', '累计消耗余额(USD)'], { left: ['客户名称'], status: ['客户状态'] }),
           rows: [
-            row(['2026-08-08', '12040', 'Fouad/Blu', '停用', 'USD', '0', '0', '0', '0', '1,377,163.91', '1,265,970.97', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '111,192.94', '0'], { merchantId: '12040', customerName: 'Fouad/Blu', statDate: '2026-08-08' }),
-            row(['2026-08-08', '13312', 'Fouad', '启用', 'USD', '25,126,034.12', '25,018,248.63', '24,982,955.7', '8,145.84', '25,126,034.12', '25,018,248.63', '8,145.84', '0', '0', '0', '0', '0', '0', '0', '0', '0', '99,639.65', '0'], { merchantId: '13312', customerName: 'Fouad', statDate: '2026-08-08' })
+            row(['2026-08-08', '12040', 'Fouad/Blu', '停用', '0', '0', '0', '0', '1,377,163.91', '1,265,970.97', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '111,192.94', '0'], { merchantId: '12040', customerName: 'Fouad/Blu', statDate: '2026-08-08' }),
+            row(['2026-08-08', '13312', 'Fouad', '启用', '25,126,034.12', '25,018,248.63', '24,982,955.7', '8,145.84', '25,126,034.12', '25,018,248.63', '8,145.84', '0', '0', '0', '12,480.00', '3,260.50', '0', '0', '0', '0', '0', '0', '860.00', '210.00', '99,639.65', '0'], { merchantId: '13312', customerName: 'Fouad', statDate: '2026-08-08' })
           ]
         },
         {

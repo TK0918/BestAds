@@ -1,3 +1,39 @@
+#### 2026-12-22 - 客户对账日报原型对齐现网列并准备推送
+
+客户对账日报「日报」列表去掉币种，金额列表头改为带 (USD)，并补上预收池总入账、已扣税费总额、本月预收池入账、本月已扣税费。指标提示按去掉 (USD) 后的表头匹配；预收池入账、已扣税费分别对应日报「预收池总入账」「已扣税费总额」。指标归类里这两项旁注改回本月共用，不再写「日报列表暂未单列」。`SHELL_VERSION` 升至 `20261222-recon-formula`。文件：`prototype-kit/admin-shell/admin-reports-page.js`、`admin-shell.js`、`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`、`customer-reconciliation-daily-report.html`，以及运营端 HTML 的缓存版本。
+
+#### 2026-12-22 - 生成本地对账日报自定义指标 PRD 并同步飞书
+
+按已确认的指标归类原型，生成本地 PRD `PRD/V 2.59 对账日报自定义指标.md`（版本 0.1）。内容覆盖指标归类、公式发布、按起止日期重跑、日报提示跟随已发布公式。日报列表列按现网客户对账日报填写，含预收池总入账、已扣税费总额、本月预收池入账、本月已扣税费。公网原型填空，因对应 HTML 尚未提交并推送到 Git。已同步到飞书 Wiki：https://bestfulfill.feishu.cn/wiki/AgufwVeAAiWw7kkVEIUc5eN5n5f 。飞书侧用结论高亮、章节分隔线、灰表头表格、三 Tab 分栏和流程/状态画板排版。未提交、未推送。
+
+#### 2026-12-22 - 日报指标提示跟随已发布公式
+
+客户对账日报「日报」表头补上指标问号提示。提示按已发布公式生成；未发布修改不改日报提示。发布后提示改成新公式。若当前统计日期还没按新公式重跑，提示末尾说明该日期仍按旧版出数。期初列仍用「有期初: 直接展示；无期初: 0」。提示浮层挂在页面上，避免被表格滚动区域裁切。文件：`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 重跑记录只展示最近10次
+
+客户对账日报「指标归类」的「重跑记录」只展示最近 10 次任务，按发起时间从新到旧排列。更早的记录不在本表展示。原型补了超过 10 条的历史任务，便于验收截断。文件：`admin-system/reports/customer-reconciliation-formula.js`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 去掉类型列表「加入并按正数计入」提示
+
+客户对账日报「指标归类」全部类型列表中，尚未写入公式的名称不再显示「加入并按正数计入」。已占用的名称仍显示「已在当前公式」或所在指标。文件：`admin-system/reports/customer-reconciliation-formula.js`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 钱包增减用颜色区分
+
+客户对账日报「指标归类」公式表的「钱包增减」改为分色标签：增加为绿色，减少为红色，不变为灰色；同一名称同时存在多种方向时并排显示对应标签。文件：`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 指标归类公式改为表格并对照广告与 Fund 流水
+
+客户对账日报「指标归类」的公式计算项改为表格，列依次为加减、名称、变动类型、变动原因、钱包增减、绝对值、操作。名称取广告运营端交易明细的「变动原因」；变动类型、变动原因取 Fund 交易详情；钱包增减按 Fund 广告流水「交易金额」正负判断，同一名称同时出现正负或零金额时分别标为增加和减少、不变。期初、消耗和余额引用不映射钱包流水。广告交易明细未列出的现行公式来源仍保留可加入，对应名称和 Fund 列在对不上时显示为—。文件：`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 指标归类去掉未归类并直接展示全部类型
+
+客户对账日报「指标归类」去掉「未归类」区块。编辑汇总指标时，公式下方直接列出全部交易类型、扣费类型和变动原因；已写入其他指标的类型标出所在指标且不可再加。余额公式改为直接列出可引用指标。文件：`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`，以及 `customer-reconciliation-daily-report.html` 的缓存版本。
+
+#### 2026-12-21 - 客户对账日报指标归类原型
+
+在现有客户对账日报页增加「指标归类」Tab，供验收计算公式和重跑。不写 PRD。日报、期初数据设定仍走原页面。可对现有指标增删计算项、改正负和绝对值；发布后按起止日期重跑，并显示按天进度、取消和历史任务。文件：`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`，以及 `customer-reconciliation-daily-report.html` 的引用。
+
 #### 2026-12-07 - V 2.58.1 原型与 PRD 推送 Git
 
 提交 `578a39b` 并推送 `main`：含 `PRD/V 2.58.1 蓝标清零问题根治.md`、清零/系统字典原型、`SHELL_VERSION`=`20261207-v2581-fund-visible`、总索引与进度摘要。公网原型：清零 `https://tk0918.github.io/BestAds/admin-system/daily-work/clear-management.html`；系统字典 `https://tk0918.github.io/BestAds/admin-system/main-functions/system-config.html`。
