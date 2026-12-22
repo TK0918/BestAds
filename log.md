@@ -1,3 +1,7 @@
+#### 2026-12-22 - V 2.59 原型与 PRD 推送 Git
+
+提交 `955568c` 并推送 `main`：含客户对账日报指标归类原型、`PRD/V 2.59 对账日报自定义指标.md` 0.1、`SHELL_VERSION`=`20261222-recon-formula`。公网原型：https://tk0918.github.io/BestAds/admin-system/reports/customer-reconciliation-daily-report.html 。随后把本地 PRD 与飞书 Wiki 的公网原型从空补成该地址；飞书保留灰色删除线与紫色新内容。
+
 #### 2026-12-22 - 客户对账日报原型对齐现网列并准备推送
 
 客户对账日报「日报」列表去掉币种，金额列表头改为带 (USD)，并补上预收池总入账、已扣税费总额、本月预收池入账、本月已扣税费。指标提示按去掉 (USD) 后的表头匹配；预收池入账、已扣税费分别对应日报「预收池总入账」「已扣税费总额」。指标归类里这两项旁注改回本月共用，不再写「日报列表暂未单列」。`SHELL_VERSION` 升至 `20261222-recon-formula`。文件：`prototype-kit/admin-shell/admin-reports-page.js`、`admin-shell.js`、`admin-system/reports/customer-reconciliation-formula.js`、`customer-reconciliation-formula.css`、`customer-reconciliation-daily-report.html`，以及运营端 HTML 的缓存版本。
