@@ -198,13 +198,14 @@
     { id: 'receipt', name: '收款总额', monthly: '本月收款', mode: 'flow', initial: '期初收款' },
     { id: 'recharge', name: '充值总额', monthly: '本月充值', mode: 'flow', initial: '期初充值' },
     { id: 'other', name: '其他费用总额', monthly: '本月其他费用', mode: 'flow', initial: '期初其他费用' },
-    { id: 'our-fee', name: '我司总服务费', monthly: '我司本月服务费', mode: 'flow' },
-    { id: 'agency-fee', name: '代理总服务费', monthly: '代理本月服务费', mode: 'flow' },
-    { id: 'pool', name: '预收池入账', monthly: '本月预收池入账', daily: '预收池总入账', mode: 'flow' },
-    { id: 'tax', name: '已扣税费', monthly: '本月已扣税费', daily: '已扣税费总额', mode: 'flow' },
-    { id: 'spend', name: '消耗总额', monthly: '本月消耗', mode: 'locked', initial: '期初消耗' },
-    { id: 'unrecharge', name: '累计未充值余额', mode: 'balance' },
-    { id: 'unspend', name: '累计消耗余额', mode: 'balance' }
+    { id: 'our-fee', name: '我司总服务费', monthly: '我司本月服务费', mode: 'flow' }
+  ];
+  const RESERVED_SOURCES = [
+    ['txn', 'agency-fee', '现网其他口径'],
+    ['txn', 'pool-in', '现网其他口径'],
+    ['txn', 'pool-manual', '现网其他口径'],
+    ['txn', 'pool-release', '现网其他口径'],
+    ['txn', 'tax-offset', '现网其他口径']
   ];
 
   function flow(list) {
@@ -268,24 +269,7 @@
         ['reason', 'ad-material', -1],
         ['reason', 'ad-rent', -1]
       ]),
-      'our-fee': flow([['txn', 'our-fee', 1], ['reason', 'ad-service', -1]]),
-      'agency-fee': flow([['txn', 'agency-fee', 1]]),
-      pool: flow([['txn', 'pool-in', 1], ['txn', 'pool-manual', 1], ['txn', 'pool-release', -1]]),
-      tax: flow([['txn', 'tax-offset', 1]]),
-      spend: [
-        { kind: 'initial', id: 'spend', sign: 1, abs: false, locked: true },
-        { kind: 'system', id: 'spend-daily', sign: 1, abs: false, locked: true }
-      ],
-      unrecharge: [
-        { kind: 'indicator', id: 'receipt', sign: 1, abs: false, locked: false },
-        { kind: 'indicator', id: 'recharge', sign: -1, abs: false, locked: false },
-        { kind: 'indicator', id: 'other', sign: -1, abs: false, locked: false }
-      ],
-      unspend: [
-        { kind: 'indicator', id: 'receipt', sign: 1, abs: false, locked: false },
-        { kind: 'indicator', id: 'spend', sign: -1, abs: false, locked: false },
-        { kind: 'indicator', id: 'other', sign: -1, abs: false, locked: false }
-      ]
+      'our-fee': flow([['txn', 'our-fee', 1], ['reason', 'ad-service', -1]])
     };
   }
 
@@ -385,6 +369,9 @@
         used.set(termKey(term), item.name);
       });
     });
+    RESERVED_SOURCES.forEach(([kind, id, owner]) => {
+      used.set(termKey({ kind, id }), owner);
+    });
     return used;
   }
   function mergeCoverage(segments, start, end, version) {
@@ -448,26 +435,31 @@
       '期初收款': '有期初: 直接展示；无期初: 0',
       '期初充值': '有期初: 直接展示；无期初: 0',
       '期初消耗': '有期初: 直接展示；无期初: 0',
-      '期初其他费用': '有期初: 直接展示；无期初: 0'
+      '期初其他费用': '有期初: 直接展示；无期初: 0',
+      '代理总服务费': '数据从2026年4月1日开始统计。截止到统计日期的 充值单代理服务费',
+      '代理本月服务费': '数据从2026年4月1日开始统计。本月1号开始，截止到统计日期的 充值单代理服务费',
+      '消耗总额': '有期初：期初消耗 + 广告账户消耗。无期初：截止到统计日期的 广告账户消耗',
+      '本月消耗': '本月1号开始，截止到统计日期的 广告账户消耗',
+      '预收池总入账': '数据从2026年7月1日开始统计。截止到统计日期的 账户充值入池 + 人工补入 − 释放到钱包',
+      '本月预收池入账': '数据从2026年7月1日开始统计。本月1号开始，截止到统计日期的 账户充值入池 + 人工补入 − 释放到钱包',
+      '已扣税费总额': '数据从2026年7月1日开始统计。截止到统计日期的 税费冲抵',
+      '本月已扣税费': '数据从2026年7月1日开始统计。本月1号开始，截止到统计日期的 税费冲抵',
+      '累计未充值余额': '计算公式：收款总额 − 充值总额 − 其他费用总额',
+      '累计消耗余额': '计算公式：收款总额 − 消耗总额 − 其他费用总额'
     };
     INDICATORS.forEach(item => {
       const terms = state.published[item.id] || [];
       const rest = terms.filter(term => term.kind !== 'initial');
       const restBody = formulaBody(rest);
       const fullBody = formulaBody(terms);
-      if (item.mode === 'balance') {
-        hints[item.name] = withStaleNote(`计算公式：${fullBody}`);
-        return;
-      }
       if (item.initial) {
         hints[item.name] = withStaleNote(`有期初：${fullBody}。无期初：截止到统计日期的 ${restBody}`);
         if (item.monthly) hints[item.monthly] = withStaleNote(`本月1号开始，截止到统计日期的 ${restBody}`);
         return;
       }
-      const startNote = item.id === 'our-fee' || item.id === 'agency-fee' ? '数据从2026年4月1日开始统计。' : item.id === 'pool' || item.id === 'tax' ? '数据从2026年7月1日开始统计。' : '';
+      const startNote = item.id === 'our-fee' ? '数据从2026年4月1日开始统计。' : '';
       const totalHint = withStaleNote(`${startNote}截止到统计日期的 ${fullBody}`);
       hints[item.name] = totalHint;
-      if (item.daily) hints[item.daily] = totalHint;
       if (item.monthly) hints[item.monthly] = withStaleNote(`${startNote}本月1号开始，截止到统计日期的 ${fullBody}`);
     });
     return hints;
@@ -606,7 +598,8 @@
     const owner = usedKeys(current.mode === 'flow' ? indicatorId : '').get(termKey(term));
     const selfUsed = (state.draft[indicatorId] || []).some(item => termKey(item) === termKey(term));
     if (current.mode === 'flow' && (owner || selfUsed)) {
-      toast(`${sourceLabel(term.kind, term.id)}已在「${owner || current.name}」中，不能重复加入。`, 'error');
+      const label = sourceLabel(term.kind, term.id);
+      toast(owner === '现网其他口径' ? `${label}已被现网其他日报口径占用，不能加入。` : `${label}已在「${owner || current.name}」中，不能重复加入。`, 'error');
       return false;
     }
     if (current.mode === 'balance' && selfUsed) {
@@ -633,7 +626,7 @@
       const owner = current.mode === 'flow' ? used.get(termKey(term)) : '';
       const selfUsed = (state.draft[current.id] || []).some(row => termKey(row) === termKey(term));
       const blocked = Boolean(owner || selfUsed || !editable);
-      const status = selfUsed || owner === current.name ? '已在当前公式' : owner ? `已在${owner}` : '';
+      const status = selfUsed || owner === current.name ? '已在当前公式' : owner === '现网其他口径' ? '已占用' : owner ? `已在${owner}` : '';
       const view = termView(term);
       const haystack = `${item.label} ${view.name} ${view.types} ${view.reasons} ${view.wallet}`.toLowerCase();
       const hidden = keyword && !haystack.includes(keyword) ? ' hidden' : '';
