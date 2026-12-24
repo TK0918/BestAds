@@ -1,54 +1,60 @@
-/* 客户对账日报 · 指标归类。只服务本页，不改运营端公共样式。 */
+/* 客户对账日报 · 指标归类 / 重跑记录。只服务本页，不改运营端公共样式。 */
 .recon-stack { display: grid; gap: 16px; }
-.recon-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.recon-head h2 { margin: 0; font-size: 16px; line-height: 24px; }
-.recon-head p { margin: 4px 0 0; color: var(--admin-muted); font-size: 12px; line-height: 18px; }
-.recon-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.recon-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.recon-toolbar__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--admin-secondary); font-size: 13px; line-height: 20px; }
+.recon-toolbar__meta strong { color: var(--admin-text); font-size: 14px; }
 .recon-chip { display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 4px; background: rgba(0, 107, 230, .1); color: var(--admin-primary); font-size: 12px; line-height: 20px; }
+.recon-chip--ok { background: rgba(103, 194, 58, .14); color: var(--admin-success); }
 .recon-chip--warn { background: rgba(215, 165, 26, .16); color: #8a5b00; }
-.recon-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 16px; align-items: start; }
-.recon-indicators { display: grid; gap: 4px; }
-.recon-indicator { display: grid; gap: 2px; width: 100%; padding: 8px 10px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--admin-text); text-align: left; cursor: pointer; font: inherit; }
-.recon-indicator small { color: var(--admin-muted); font-size: 12px; line-height: 16px; }
-.recon-indicator:hover { background: rgba(0, 107, 230, .05); }
-.recon-indicator.is-active { border-color: rgba(0, 107, 230, .35); background: rgba(0, 107, 230, .08); color: var(--admin-primary); }
-.recon-indicator.is-active small { color: var(--admin-primary); }
-.recon-preview { margin: 0 0 12px; padding: 10px 12px; border-radius: 4px; background: color-mix(in srgb, var(--admin-page-bg) 70%, var(--admin-surface)); color: var(--admin-text); font-size: 13px; line-height: 22px; word-break: break-all; }
-.recon-term { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--admin-border); }
-.recon-term:last-child { border-bottom: 0; }
-.recon-sign, .recon-abs { min-height: 28px; padding: 0 8px; }
-.recon-term__label { min-width: 0; font-size: 13px; }
-.recon-term__kind { display: block; color: var(--admin-muted); font-size: 12px; line-height: 16px; }
+.recon-muted { color: var(--admin-muted); font-size: 12px; }
+.recon-summary-table td.recon-formula-cell { white-space: normal; line-height: 20px; }
+.recon-preview { margin: 0 0 16px; padding: 10px 12px; border-radius: 4px; background: color-mix(in srgb, var(--admin-page-bg) 70%, var(--admin-surface)); color: var(--admin-text); font-size: 13px; line-height: 22px; word-break: break-all; }
+.recon-sign { min-width: 36px; min-height: 28px; padding: 0 8px; }
 .recon-progress__track { height: 8px; margin: 8px 0; border-radius: 99px; background: color-mix(in srgb, var(--admin-page-bg) 75%, var(--admin-border)); overflow: hidden; }
 .recon-progress__fill { display: block; height: 100%; border-radius: inherit; background: var(--admin-primary); }
 .recon-kv { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--admin-secondary); font-size: 13px; line-height: 20px; }
-.recon-source { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 40px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--admin-text); text-align: left; cursor: pointer; font: inherit; }
-.recon-source:hover:not(:disabled) { background: rgba(0, 107, 230, .06); }
-.recon-source:disabled { color: var(--admin-muted); cursor: default; }
-.recon-source[hidden] { display: none; }
-.recon-group h3 { margin: 0 0 4px; color: var(--admin-secondary); font-size: 13px; font-weight: 600; }
-.recon-catalog { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--admin-border); }
-.recon-catalog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-.recon-catalog__head h3 { margin: 0; font-size: 14px; line-height: 22px; }
-.recon-catalog__head input { width: min(280px, 100%); min-height: 32px; padding: 0 10px; border: 1px solid var(--admin-border); border-radius: 4px; font: inherit; }
-.recon-catalog__groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; max-height: 360px; overflow: auto; }
-@media (max-width: 1180px) {
-  .recon-catalog__groups { grid-template-columns: 1fr; }
-}
 .recon-table { min-width: 720px; }
 .recon-table th, .recon-table td { height: 44px; }
 .recon-formula-table { min-width: 980px; }
 .recon-formula-table td.left, .recon-formula-table th.left { white-space: normal; }
-.recon-formula-table .recon-sign { min-width: 36px; }
 .recon-wallet-group { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .recon-wallet { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 20px; }
 .recon-wallet--up { background: rgba(103, 194, 58, .14); color: var(--admin-success); }
 .recon-wallet--down { background: rgba(245, 108, 108, .14); color: var(--admin-danger); }
 .recon-wallet--flat { background: color-mix(in srgb, var(--admin-muted) 18%, var(--admin-surface)); color: var(--admin-secondary); }
 .recon-wallet--empty { color: var(--admin-muted); padding: 0; }
-@media (max-width: 1180px) {
-  .recon-layout { grid-template-columns: 1fr; }
-}
+.modal.modal-formula { width: min(1160px, 96vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal.modal-formula .modal__body { overflow: auto; min-height: 0; }
+.recon-add { margin-bottom: 16px; }
+.recon-add__label { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+.recon-add__row { display: flex; gap: 8px; align-items: flex-start; }
+.recon-select { position: relative; flex: 1; min-width: 0; }
+.recon-select__box { display: flex; width: 100%; min-height: 32px; padding: 4px 10px; border: 1px solid var(--admin-border); border-radius: 4px; background: var(--admin-surface); color: var(--admin-text); text-align: left; cursor: pointer; font: inherit; }
+.recon-select__value { display: flex; flex-wrap: wrap; gap: 4px; }
+.recon-pick { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 4px; background: rgba(0, 107, 230, .1); color: var(--admin-primary); font-size: 12px; }
+.recon-select__drop { position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0; max-height: 280px; overflow: auto; padding: 8px; border: 1px solid var(--admin-border); border-radius: 4px; background: var(--admin-surface); box-shadow: 0 8px 20px rgba(0, 0, 0, .12); }
+.recon-select__drop input { width: 100%; min-height: 32px; margin-bottom: 8px; padding: 0 10px; border: 1px solid var(--admin-border); border-radius: 4px; font: inherit; }
+.recon-option-group { padding: 6px 8px 4px; color: var(--admin-muted); font-size: 12px; }
+.recon-option { display: flex; width: 100%; min-height: 32px; padding: 0 8px; border: 0; border-radius: 4px; background: transparent; color: var(--admin-text); text-align: left; cursor: pointer; font: inherit; }
+.recon-option:hover:not(:disabled) { background: rgba(0, 107, 230, .06); }
+.recon-option.is-selected { background: rgba(0, 107, 230, .1); color: var(--admin-primary); }
+.recon-option.is-disabled, .recon-option:disabled { color: var(--admin-muted); cursor: default; }
+.recon-option[hidden] { display: none; }
+.recon-option-empty { padding: 12px 8px; color: var(--admin-muted); font-size: 13px; }
+.recon-editor-table { max-height: 420px; }
+.recon-drag { color: var(--admin-muted); cursor: grab; letter-spacing: -2px; }
+.recon-coverage-list { display: grid; gap: 8px; margin-top: 12px; }
+.recon-coverage { display: grid; grid-template-columns: minmax(0, 1.4fr) 80px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; background: color-mix(in srgb, var(--admin-page-bg) 70%, var(--admin-surface)); font-size: 13px; }
+.recon-coverage__rel { justify-self: end; color: var(--admin-secondary); }
+.recon-coverage__rel.is-ok { color: var(--admin-success); }
+.recon-status { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; line-height: 20px; }
+.recon-status--ok { background: rgba(103, 194, 58, .14); color: var(--admin-success); }
+.recon-status--fail { background: rgba(245, 108, 108, .14); color: var(--admin-danger); }
+.recon-status--mute { background: color-mix(in srgb, var(--admin-muted) 18%, var(--admin-surface)); color: var(--admin-secondary); }
+.recon-status--warn { background: rgba(215, 165, 26, .16); color: #8a5b00; }
+.recon-required { margin-right: 2px; color: var(--admin-danger); }
+.recon-range { display: flex; align-items: center; gap: 8px; }
+.recon-range input, .modal [data-recon-merchant] { width: 100%; min-height: 32px; padding: 6px 10px; border: 1px solid var(--admin-border); border-radius: 4px; font: inherit; }
 .admin-table thead .admin-help-tip[data-tooltip]::after,
 .admin-table thead .admin-help-tip[data-tooltip]::before { display: none; }
 .recon-daily-tip { position: fixed; z-index: 80; max-width: min(560px, calc(100vw - 32px)); padding: 8px 10px; border-radius: 4px; background: #1f2933; box-shadow: 0 8px 20px rgba(0, 0, 0, .16); color: #fff; font-size: 12px; font-weight: 400; line-height: 18px; text-align: left; white-space: normal; pointer-events: none; }
