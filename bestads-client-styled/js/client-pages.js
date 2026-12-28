@@ -86,8 +86,8 @@
         title: '客户返点',
         month: '2026-10',
         accountId: '请输入广告账户ID',
-        postedUsd: '入账金额 (USD)',
-        walletAmount: '钱包入账金额',
+        spendUsd: '广告消耗金额(USD)',
+        rebateAmount: '返点金额({currency})',
         accountCount: '账户数',
         disclaimer: '本页只展示已完结月份。金额以财务审核后的入账金额为准；非美元钱包按入账时汇率换汇。结算中的月份不在本页展示。'
       },
@@ -242,8 +242,8 @@
         title: 'Customer Rebate',
         month: '2026-10',
         accountId: 'Enter Ad Account ID',
-        postedUsd: 'Posted (USD)',
-        walletAmount: 'Wallet Amount',
+        spendUsd: 'Ad Spend (USD)',
+        rebateAmount: 'Rebate Amount ({currency})',
         accountCount: 'Accounts',
         disclaimer: 'This page only shows completed months. Amounts follow the finance-posted amount. Non-USD wallets are converted at the posting-time rate. Months still in settlement are not shown.'
       },
@@ -723,20 +723,21 @@
       rows: []
     },
     'customer-rebate': {
+      defaultCurrency: 'USD',
       toolbar: [
         { type: 'select', key: 'month', options: ['2026-10'] },
         { type: 'input', key: 'accountId' }
       ],
       actions: [{ kind: 'query' }, { kind: 'export' }],
       summary: [
-        ['postedUsd', '122.40'],
-        ['walletAmount', '122.40 USD'],
+        ['spendUsd', '10,373.33'],
+        ['rebateAmount', '122.40'],
         ['accountCount', '2']
       ],
-      columns: ['结算月份', '广告账户名称', '广告账户ID', '媒体', '账户类型', '返点比例', '消耗 (USD)', '入账金额 (USD)', '钱包币种', '汇率', '钱包入账金额'],
+      columns: ['结算月份', '媒体', '广告账户ID', '广告账户名称', '广告账户币种', '消耗', '返点比例'],
       rows: [
-        ['2026-10', 'adstest-FB', 'act_102938475', 'Facebook', '企业户', '1.00%', '8,040.00', '80.40', 'USD', '1.000000', '80.40'],
-        ['2026-10', 'adstest-TT', 'act_564738291', 'TikTok', '企业户', '1.80%', '2,333.33', '42.00', 'USD', '1.000000', '42.00']
+        ['2026-10', 'Facebook', 'act_102938475', 'adstest-FB', 'USD', '8,040.00', '1.00%'],
+        ['2026-10', 'TikTok', 'act_564738291', 'adstest-TT', 'USD', '2,333.33', '1.80%']
       ]
     },
     'sub-account-management': {

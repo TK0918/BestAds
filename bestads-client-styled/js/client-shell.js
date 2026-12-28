@@ -112,6 +112,7 @@
     '媒体': { 'zh-CN': '媒体', 'en-US': 'Media' },
     '消耗范围': { 'zh-CN': '消耗范围', 'en-US': 'Spend Range' },
     '消耗 (USD)': { 'zh-CN': '消耗 (USD)', 'en-US': 'Spend (USD)' },
+    '消耗': { 'zh-CN': '消耗', 'en-US': 'Spend' },
     '吐点比例': { 'zh-CN': '吐点比例', 'en-US': 'Rebate Rate' },
     '佣金 (USD)': { 'zh-CN': '佣金 (USD)', 'en-US': 'Commission (USD)' },
     '结算月份': { 'zh-CN': '结算月份', 'en-US': 'Month' },
@@ -685,13 +686,14 @@
 
   function renderReferral(pageId, data) {
     const page = pagePack(pageId);
+    const currency = data.defaultCurrency || 'USD';
     return `
       <div class="client-page-stack">
         ${renderToolbar(pageId, data.toolbar, data.actions)}
         <div class="client-summary-grid">
           ${data.summary.map(([key, value]) => `
             <div class="client-summary-item">
-              <div class="client-summary-label">${html(page[key])}</div>
+              <div class="client-summary-label">${html(String(page[key] || '').replace('{currency}', currency))}</div>
               <div class="client-summary-value">${html(value)}</div>
             </div>
           `).join('')}
