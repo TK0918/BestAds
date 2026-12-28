@@ -15,7 +15,8 @@
         { id: 'wallet', icon: 'wallet', label: { 'zh-CN': '余额管理', 'en-US': 'Wallet' }, href: './wallet.html' },
         { id: 'operation-records', icon: 'records', label: { 'zh-CN': '操作记录', 'en-US': 'Operation Records' }, href: './operation-records.html' },
         { id: 'location-fee', icon: 'tax', label: { 'zh-CN': '税费明细', 'en-US': 'Tax Fee Details' }, href: './location-fee.html' },
-        { id: 'introducer-daily-consume', icon: 'share', label: { 'zh-CN': '推荐返佣', 'en-US': 'Referral Rebate' }, href: './introducer-daily-consume.html' }
+        { id: 'introducer-daily-consume', icon: 'share', label: { 'zh-CN': '推荐返佣', 'en-US': 'Referral Rebate' }, href: './introducer-daily-consume.html' },
+        { id: 'customer-rebate', icon: 'wallet', label: { 'zh-CN': '客户返点', 'en-US': 'Rebate' }, href: './customer-rebate.html' }
       ]
     },
     {
@@ -113,6 +114,13 @@
     '消耗 (USD)': { 'zh-CN': '消耗 (USD)', 'en-US': 'Spend (USD)' },
     '吐点比例': { 'zh-CN': '吐点比例', 'en-US': 'Rebate Rate' },
     '佣金 (USD)': { 'zh-CN': '佣金 (USD)', 'en-US': 'Commission (USD)' },
+    '结算月份': { 'zh-CN': '结算月份', 'en-US': 'Month' },
+    '账户类型': { 'zh-CN': '账户类型', 'en-US': 'Account Type' },
+    '返点比例': { 'zh-CN': '返点比例', 'en-US': 'Rebate Rate' },
+    '入账金额 (USD)': { 'zh-CN': '入账金额 (USD)', 'en-US': 'Posted (USD)' },
+    '钱包币种': { 'zh-CN': '钱包币种', 'en-US': 'Wallet Currency' },
+    '汇率': { 'zh-CN': '汇率', 'en-US': 'Rate' },
+    '钱包入账金额': { 'zh-CN': '钱包入账金额', 'en-US': 'Wallet Amount' },
     '账号名': { 'zh-CN': '账号名', 'en-US': 'Account' },
     '姓名': { 'zh-CN': '姓名', 'en-US': 'Name' },
     '绑定角色': { 'zh-CN': '绑定角色', 'en-US': 'Role' },
@@ -1392,7 +1400,7 @@
     if (!data) return;
     if (pageId === 'operation-records') mount.innerHTML = renderOperationRecords(pageId, data);
     if (pageId === 'location-fee') mount.innerHTML = renderLocationFee(pageId, data);
-    if (pageId === 'introducer-daily-consume') mount.innerHTML = renderReferral(pageId, data);
+    if (pageId === 'introducer-daily-consume' || pageId === 'customer-rebate') mount.innerHTML = renderReferral(pageId, data);
     if (pageId === 'sub-account-management') mount.innerHTML = renderSubAccounts(pageId, data);
     if (pageId === 'role-management') mount.innerHTML = renderRoles(pageId, data);
     if (pageId === 'auto-recharge-rules') mount.innerHTML = renderAutoRecharge(pageId, data);

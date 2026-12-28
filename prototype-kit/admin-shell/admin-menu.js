@@ -26,7 +26,7 @@
         page('agency-recon', '代理+我司数据核对', 'main-functions/agency-recon.html', 'file-invoice-dollar'),
         page('introducer-spitpoint', '介绍人和吐点', 'main-functions/introducer-spitpoint.html', 'handshake'),
         page('customer-rebate', '客户返点', 'main-functions/customer-rebate.html', 'hand-holding-usd'),
-        page('rebate-config', '返点配置', 'main-functions/rebate-config.html', 'percent'),
+        page('rebate-config', '代理返点', 'main-functions/rebate-config.html', 'percent'),
         page('deduction-details', '其他扣费', 'main-functions/deduction-details.html', 'list-alt'),
         page('location-fee', '地区税费', 'main-functions/location-fee.html', 'globe'),
         page('export-center', '导出中心', 'main-functions/export-center.html', 'download')
@@ -203,5 +203,5 @@
     
   ];
 
-  window.BESTADS_ADMIN_MENU_VERSION = '2026-11-23.2';
+  window.BESTADS_ADMIN_MENU_VERSION = '2026-12-25.1';
 })();

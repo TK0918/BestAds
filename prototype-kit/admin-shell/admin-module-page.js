@@ -4456,6 +4456,17 @@
           render();
           return;
         }
+        if (action === '关闭') {
+          state.processingRow = row;
+          openModal(confirmModal('关闭客户返点', `关闭后「${esc(row.customerName)}」不再出新的月结草案。已完结月份不回算。规则保留，可再重新开通。`, true, 'rebate-close', { size: 'md' }));
+          return;
+        }
+        if (action === '重新开通') {
+          const result = rebateApi.enableMerchant(row.merchantId);
+          render();
+          showToast(result.message, result.ok ? 'success' : 'error');
+          return;
+        }
         if (action === '详情') {
           openModal(rebateApi.settlementDetailHtml(row));
           return;
@@ -4481,6 +4492,9 @@
           return;
         }
       }
+      if (window.BESTADS_INTRODUCER_SETTLEMENT?.handleRowAction?.(action, row, {
+        state, render, openModal, showToast, closeModal
+      })) return;
       if (window.BESTADS_AGENCY_RECON?.handleRowAction?.(action, row, {
         tabs, config, state, render, openModal, showToast, closeModal
       })) return;
@@ -4784,11 +4798,14 @@
         const tab = activeTab();
         if (actionButton.dataset.action === 'search') { readFilters(tab); render(); showToast('已按当前条件更新列表（原型）', 'success'); return; }
         if (actionButton.dataset.action === 'reset') { state.values[tab.id] = Object.assign({}, tab.defaultFilters || {}); state.sort[tab.id] = null; selectedSet(tab).clear(); render(); showToast('筛选条件已重置', 'info'); return; }
-        if (actionButton.dataset.action === 'goto-customer-rebate') {
-          window.location.assign(new URL('customer-rebate.html', window.location.href).href);
-          return;
-        }
+        if (window.BESTADS_INTRODUCER_SETTLEMENT?.handleToolbar?.(actionButton.dataset.action, {
+          tab, rows, selectedSet, openModal, showToast
+        })) return;
         if (config.customerRebate && window.BESTADS_CUSTOMER_REBATE) {
+          if (actionButton.dataset.action === 'enable-customer-rebate') {
+            openModal(window.BESTADS_CUSTOMER_REBATE.enableModalHtml());
+            return;
+          }
           if (actionButton.dataset.action === 'trigger-settlement') {
             openModal(window.BESTADS_CUSTOMER_REBATE.triggerModalHtml());
             return;
@@ -5175,8 +5192,27 @@
           tab: activeTab(), render, showToast, closeModal
         })) return;
         const tab = activeTab();
+        if (window.BESTADS_INTRODUCER_SETTLEMENT?.handleSubmit?.(backdrop, {
+          tab, rows, selectedSet, state, render, closeModal, showToast
+        })) return;
         const rebateApi = window.BESTADS_CUSTOMER_REBATE;
         if (config.customerRebate && rebateApi) {
+          if (backdrop?.dataset.confirmAction === 'rebate-close') {
+            const result = rebateApi.closeMerchant(state.processingRow?.merchantId);
+            state.processingRow = null;
+            closeModal();
+            render();
+            showToast(result.message, result.ok ? 'success' : 'error');
+            return;
+          }
+          if (backdrop?.matches('[data-rebate-enable-modal]')) {
+            const result = rebateApi.enableMerchant(backdrop.querySelector('[name="merchantId"]')?.value || '');
+            if (!result.ok) { showToast(result.message, 'error'); return; }
+            closeModal();
+            render();
+            showToast(result.message, 'success');
+            return;
+          }
           if (backdrop?.dataset.confirmAction === 'rebate-batch-biz') {
             const selectedRows = Array.from(selectedSet(tab)).map(index => rows(tab)[index]).filter(Boolean);
             const result = rebateApi.batchBizApprove(selectedRows);
@@ -5189,6 +5225,7 @@
           if (backdrop?.matches('[data-rebate-type-modal]')) {
             const result = rebateApi.saveTypeRule(state.rebateMerchant, {
               id: backdrop.dataset.rebateId || '',
+              media: backdrop.querySelector('[name="media"]')?.value || '',
               accountType: backdrop.querySelector('[name="accountType"]')?.value || '',
               rate: backdrop.querySelector('[name="rate"]')?.value || '',
               startDate: backdrop.querySelector('[name="startDate"]')?.value || '',
@@ -5204,6 +5241,7 @@
           if (backdrop?.matches('[data-rebate-override-modal]')) {
             const result = rebateApi.saveOverride(state.rebateMerchant, {
               id: backdrop.dataset.rebateId || '',
+              media: backdrop.querySelector('[name="media"]')?.value || '',
               accountId: backdrop.querySelector('[name="accountId"]')?.value || '',
               rate: backdrop.querySelector('[name="rate"]')?.value || '',
               startDate: backdrop.querySelector('[name="startDate"]')?.value || '',
@@ -5231,7 +5269,8 @@
               state.processingRow,
               backdrop.dataset.rebateAudit,
               backdrop.querySelector('[name="decision"]')?.value,
-              backdrop.querySelector('[name="remark"]')?.value
+              backdrop.querySelector('[name="remark"]')?.value,
+              backdrop.querySelector('[name="postAmount"]')?.value
             );
             if (!result.ok) { showToast(result.message, 'error'); return; }
             state.processingRow = null;
@@ -5764,6 +5803,13 @@
       const modalMultiOption = event.target.closest('.modal-backdrop [data-multiselect-option]');
       if (modalMultiOption) {
         syncModalMultiselect(modalMultiOption.closest('[data-multiselect]'), modalMultiOption);
+        return;
+      }
+      const rebateMedia = event.target.closest('.modal-backdrop [data-rebate-media]');
+      if (rebateMedia && window.BESTADS_CUSTOMER_REBATE) {
+        const modal = rebateMedia.closest('.modal-backdrop');
+        if (modal?.matches('[data-rebate-type-modal]')) window.BESTADS_CUSTOMER_REBATE.syncTypeRuleAccountTypes(modal);
+        if (modal?.matches('[data-rebate-override-modal]')) window.BESTADS_CUSTOMER_REBATE.syncOverrideAccounts(modal);
         return;
       }
       const uploadInput = event.target.closest('[data-upload-input]');

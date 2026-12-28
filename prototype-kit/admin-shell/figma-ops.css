@@ -980,6 +980,12 @@ body.figma-ops-page .batch-modal-form select {
   background: var(--ops-surface);
 }
 
+body.figma-ops-page [data-rebate-audit-modal] .form-field input:disabled {
+  background: var(--ops-muted-surface);
+  color: var(--ops-secondary);
+  cursor: not-allowed;
+}
+
 body.figma-ops-page .modal__footer .btn,
 body.figma-ops-page .batch-modal-footer button {
   min-height: 32px;

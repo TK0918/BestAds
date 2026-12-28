@@ -82,6 +82,15 @@
         commission: '佣金 (USD)',
         disclaimer: '免责声明：本页消耗与佣金数据仅供参考，可能受媒体报表延迟与追踪稳定性影响；实际消耗与佣金结算以财务部门提供的数据为准。'
       },
+      'customer-rebate': {
+        title: '客户返点',
+        month: '2026-10',
+        accountId: '请输入广告账户ID',
+        postedUsd: '入账金额 (USD)',
+        walletAmount: '钱包入账金额',
+        accountCount: '账户数',
+        disclaimer: '本页只展示已完结月份。金额以财务审核后的入账金额为准；非美元钱包按入账时汇率换汇。结算中的月份不在本页展示。'
+      },
       'sub-account-management': {
         title: '子账号管理',
         accountName: '请输入账号名',
@@ -228,6 +237,15 @@
         customerCount: 'Customers',
         commission: 'Commission (USD)',
         disclaimer: 'Disclaimer: Spend and commission data on this page is for reference only and may be affected by media reporting delay and tracking stability. Final spend and commission settlement are subject to finance data.'
+      },
+      'customer-rebate': {
+        title: 'Customer Rebate',
+        month: '2026-10',
+        accountId: 'Enter Ad Account ID',
+        postedUsd: 'Posted (USD)',
+        walletAmount: 'Wallet Amount',
+        accountCount: 'Accounts',
+        disclaimer: 'This page only shows completed months. Amounts follow the finance-posted amount. Non-USD wallets are converted at the posting-time rate. Months still in settlement are not shown.'
       },
       'sub-account-management': {
         title: 'Sub-accounts',
@@ -703,6 +721,23 @@
       ],
       columns: ['计算季度', '客户名称', '媒体', '广告账户名称', '广告账户ID', '消耗范围', '消耗 (USD)', '吐点比例', '佣金 (USD)'],
       rows: []
+    },
+    'customer-rebate': {
+      toolbar: [
+        { type: 'select', key: 'month', options: ['2026-10'] },
+        { type: 'input', key: 'accountId' }
+      ],
+      actions: [{ kind: 'query' }, { kind: 'export' }],
+      summary: [
+        ['postedUsd', '122.40'],
+        ['walletAmount', '122.40 USD'],
+        ['accountCount', '2']
+      ],
+      columns: ['结算月份', '广告账户名称', '广告账户ID', '媒体', '账户类型', '返点比例', '消耗 (USD)', '入账金额 (USD)', '钱包币种', '汇率', '钱包入账金额'],
+      rows: [
+        ['2026-10', 'adstest-FB', 'act_102938475', 'Facebook', '企业户', '1.00%', '8,040.00', '80.40', 'USD', '1.000000', '80.40'],
+        ['2026-10', 'adstest-TT', 'act_564738291', 'TikTok', '企业户', '1.80%', '2,333.33', '42.00', 'USD', '1.000000', '42.00']
+      ]
     },
     'sub-account-management': {
       toolbar: [
